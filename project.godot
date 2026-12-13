@@ -1,11 +1,12 @@
 config_version=5
 [application]
-config/name="LEMON AUTO"
+config/name="Операция Феррари"
 run/main_scene="res://Main.tscn"
 [display]
-window/size/viewport_width=1280
-window/size/viewport_height=720
+window/size/viewport_width=480
+window/size/viewport_height=960
 window/stretch/mode="canvas_items"
-window/handheld/orientation=0
+window/stretch/aspect="expand"
+window/handheld/orientation=1
 [rendering]
 renderer/rendering_method="gl_compatibility"
