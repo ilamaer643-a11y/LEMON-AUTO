@@ -9,6 +9,17 @@ var info:VBoxContainer
 var car:Node3D
 var message=""
 func _ready():
+	var th=Theme.new()
+	var normal=StyleBoxFlat.new()
+	normal.bg_color=Color("222b39")
+	normal.set_corner_radius_all(12)
+	th.set_stylebox("normal","Button",normal)
+	var active=normal.duplicate()
+	active.bg_color=Color("9d283c")
+	th.set_stylebox("pressed","Button",active)
+	th.set_stylebox("hover","Button",active)
+	theme=th
+	RenderingServer.set_default_clear_color(Color("101722"))
 	load_game()
 	if market.is_empty(): generate()
 	page(false)
@@ -36,7 +47,7 @@ func label(p:Node,s:String,n:int=22):
 func btn(p:Node,s:String,a:Callable):
 	var b=Button.new()
 	b.text=s
-	b.custom_minimum_size=Vector2(0,48)
+	b.custom_minimum_size=Vector2(0,56)
 	b.add_theme_font_size_override("font_size",20)
 	p.add_child(b)
 	b.pressed.connect(func(): play_effect(); a.call())
@@ -48,7 +59,8 @@ func page(o:bool):
 	root=VBoxContainer.new()
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,16)
-	label(root,"ОПЕРАЦИЯ ФЕРРАРИ | %d ₽"%cash,26)
+	label(root,"ОПЕРАЦИЯ ФЕРРАРИ",26)
+	label(root,"%d руб."%cash,32)
 	btn(root,"Совет Миши",func(): mentor_speak("Сначала осмотр, потом торг. Не трать все деньги на первую машину."))
 	animate_page()
 	var nav=HBoxContainer.new()
@@ -57,11 +69,12 @@ func page(o:bool):
 	btn(nav,"Гараж (%d)"%garage.size(),func(): page(true))
 	btn(nav,"Обновить рынок",func(): generate(); save_game(); page(false))
 	label(root,message,18)
-	var body=HBoxContainer.new()
+	var body=VBoxContainer.new()
 	root.add_child(body)
 	body.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	var scroll=ScrollContainer.new()
-	scroll.custom_minimum_size.x=350
+	scroll.custom_minimum_size.y=250
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_child(scroll)
 	var list=VBoxContainer.new()
 	list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -71,7 +84,7 @@ func page(o:bool):
 	body.add_child(info)
 	var items=garage if owned else market
 	for item in items:
-		btn(list,"%s\n%d ₽ • %d км"%[item.name,item.price,item.mileage],func(): select_car(item))
+		btn(list,"%s\n%d руб. • %d км"%[item.name,item.price,item.mileage],func(): select_car(item))
 	if items.is_empty(): label(info,"Нет автомобилей")
 	else: select_car(items[0])
 func select_car(item:Dictionary):
@@ -81,15 +94,15 @@ func select_car(item:Dictionary):
 		child.queue_free()
 	label(info,item.name,30)
 	preview(item)
-	label(info,"Цена: %d ₽ | Пробег: %d км"%[item.price,item.mileage])
+	label(info,"Цена: %d руб. | Пробег: %d км"%[item.price,item.mileage])
 	label(info,"Состояние: %d%%"%item.condition if item.inspected or owned else "Требуется диагностика")
-	var a=HBoxContainer.new()
+	var a=VBoxContainer.new()
 	info.add_child(a)
 	if owned:
-		btn(a,"Ремонт 8 000 ₽",repair)
-		btn(a,"Продать %d ₽"%sale_price(),sell)
+		btn(a,"Ремонт 8 000 руб.",repair)
+		btn(a,"Продать %d руб."%sale_price(),sell)
 	else:
-		btn(a,"Диагностика 500 ₽",inspect_car)
+		btn(a,"Диагностика 500 руб.",inspect_car)
 		btn(a,"Торг",haggle)
 		btn(a,"Купить",buy)
 func refresh(s:String):
@@ -135,7 +148,7 @@ func sell():
 	var p=sale_price()
 	cash+=p
 	play_effect(990.0)
-	message="Продано. Прибыль: %d ₽"%(p-selected.cost)
+	message="Продано. Прибыль: %d руб."%(p-selected.cost)
 	garage.erase(selected)
 	save_game()
 	page(true)
@@ -152,7 +165,7 @@ func box_mesh(p:Node3D,pos:Vector3,dim:Vector3,c:Color):
 func preview(item:Dictionary):
 	var c=SubViewportContainer.new()
 	c.stretch=true
-	c.custom_minimum_size=Vector2(400,310)
+	c.custom_minimum_size=Vector2(0,200)
 	c.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	info.add_child(c)
 	var v=SubViewport.new()
@@ -163,7 +176,7 @@ func preview(item:Dictionary):
 	v.add_child(s)
 	var cam=Camera3D.new()
 	s.add_child(cam)
-	cam.position=Vector3(6,4,7)
+	cam.position=Vector3(3.8,2.4,4.5)
 	cam.look_at(Vector3(0,0.5,0))
 	cam.current=true
 	var light=DirectionalLight3D.new()
