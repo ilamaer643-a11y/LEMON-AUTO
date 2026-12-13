@@ -1,0 +1,1454 @@
+[
+  {
+    "brand": "LADA",
+    "model": "2101"
+  },
+  {
+    "brand": "LADA",
+    "model": "2103"
+  },
+  {
+    "brand": "LADA",
+    "model": "2105"
+  },
+  {
+    "brand": "LADA",
+    "model": "2106"
+  },
+  {
+    "brand": "LADA",
+    "model": "2107"
+  },
+  {
+    "brand": "LADA",
+    "model": "2108"
+  },
+  {
+    "brand": "LADA",
+    "model": "2109"
+  },
+  {
+    "brand": "LADA",
+    "model": "21099"
+  },
+  {
+    "brand": "LADA",
+    "model": "2110"
+  },
+  {
+    "brand": "LADA",
+    "model": "2111"
+  },
+  {
+    "brand": "LADA",
+    "model": "2112"
+  },
+  {
+    "brand": "LADA",
+    "model": "2113"
+  },
+  {
+    "brand": "LADA",
+    "model": "2114"
+  },
+  {
+    "brand": "LADA",
+    "model": "2115"
+  },
+  {
+    "brand": "LADA",
+    "model": "Kalina"
+  },
+  {
+    "brand": "LADA",
+    "model": "Priora"
+  },
+  {
+    "brand": "LADA",
+    "model": "Granta"
+  },
+  {
+    "brand": "LADA",
+    "model": "Vesta"
+  },
+  {
+    "brand": "LADA",
+    "model": "XRAY"
+  },
+  {
+    "brand": "LADA",
+    "model": "Largus"
+  },
+  {
+    "brand": "LADA",
+    "model": "Niva Legend"
+  },
+  {
+    "brand": "LADA",
+    "model": "Niva Travel"
+  },
+  {
+    "brand": "ГАЗ",
+    "model": "24"
+  },
+  {
+    "brand": "ГАЗ",
+    "model": "3102"
+  },
+  {
+    "brand": "ГАЗ",
+    "model": "3110"
+  },
+  {
+    "brand": "ГАЗ",
+    "model": "31105"
+  },
+  {
+    "brand": "ГАЗ",
+    "model": "Газель"
+  },
+  {
+    "brand": "ГАЗ",
+    "model": "Соболь"
+  },
+  {
+    "brand": "УАЗ",
+    "model": "Hunter"
+  },
+  {
+    "brand": "УАЗ",
+    "model": "Patriot"
+  },
+  {
+    "brand": "УАЗ",
+    "model": "Pickup"
+  },
+  {
+    "brand": "УАЗ",
+    "model": "452"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Camry"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Corolla"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Carina"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Corona"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Avensis"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Mark II"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Chaser"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Cresta"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Crown"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Prius"
+  },
+  {
+    "brand": "Toyota",
+    "model": "RAV4"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Highlander"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Land Cruiser 80"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Land Cruiser 100"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Land Cruiser 200"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Land Cruiser 300"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Prado"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Hilux"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Vitz"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Alphard"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Almera"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Sunny"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Primera"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Teana"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Maxima"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Note"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Tiida"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Juke"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Qashqai"
+  },
+  {
+    "brand": "Nissan",
+    "model": "X-Trail"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Murano"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Pathfinder"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Patrol"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Leaf"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Skyline"
+  },
+  {
+    "brand": "Honda",
+    "model": "Civic"
+  },
+  {
+    "brand": "Honda",
+    "model": "Accord"
+  },
+  {
+    "brand": "Honda",
+    "model": "Fit"
+  },
+  {
+    "brand": "Honda",
+    "model": "Jazz"
+  },
+  {
+    "brand": "Honda",
+    "model": "CR-V"
+  },
+  {
+    "brand": "Honda",
+    "model": "HR-V"
+  },
+  {
+    "brand": "Honda",
+    "model": "Stepwgn"
+  },
+  {
+    "brand": "Honda",
+    "model": "Odyssey"
+  },
+  {
+    "brand": "Mazda",
+    "model": "Demio"
+  },
+  {
+    "brand": "Mazda",
+    "model": "2"
+  },
+  {
+    "brand": "Mazda",
+    "model": "3"
+  },
+  {
+    "brand": "Mazda",
+    "model": "6"
+  },
+  {
+    "brand": "Mazda",
+    "model": "323"
+  },
+  {
+    "brand": "Mazda",
+    "model": "626"
+  },
+  {
+    "brand": "Mazda",
+    "model": "CX-3"
+  },
+  {
+    "brand": "Mazda",
+    "model": "CX-5"
+  },
+  {
+    "brand": "Mazda",
+    "model": "CX-7"
+  },
+  {
+    "brand": "Mazda",
+    "model": "CX-9"
+  },
+  {
+    "brand": "Mitsubishi",
+    "model": "Lancer"
+  },
+  {
+    "brand": "Mitsubishi",
+    "model": "Galant"
+  },
+  {
+    "brand": "Mitsubishi",
+    "model": "ASX"
+  },
+  {
+    "brand": "Mitsubishi",
+    "model": "Outlander"
+  },
+  {
+    "brand": "Mitsubishi",
+    "model": "Pajero"
+  },
+  {
+    "brand": "Mitsubishi",
+    "model": "Pajero Sport"
+  },
+  {
+    "brand": "Mitsubishi",
+    "model": "L200"
+  },
+  {
+    "brand": "Mitsubishi",
+    "model": "Colt"
+  },
+  {
+    "brand": "Subaru",
+    "model": "Impreza"
+  },
+  {
+    "brand": "Subaru",
+    "model": "Legacy"
+  },
+  {
+    "brand": "Subaru",
+    "model": "Outback"
+  },
+  {
+    "brand": "Subaru",
+    "model": "Forester"
+  },
+  {
+    "brand": "Subaru",
+    "model": "XV"
+  },
+  {
+    "brand": "Subaru",
+    "model": "WRX"
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Accent"
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Getz"
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Solaris"
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Elantra"
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Sonata"
+  },
+  {
+    "brand": "Hyundai",
+    "model": "i30"
+  },
+  {
+    "brand": "Hyundai",
+    "model": "i40"
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Creta"
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Tucson"
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Santa Fe"
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Palisade"
+  },
+  {
+    "brand": "Kia",
+    "model": "Rio"
+  },
+  {
+    "brand": "Kia",
+    "model": "Spectra"
+  },
+  {
+    "brand": "Kia",
+    "model": "Ceed"
+  },
+  {
+    "brand": "Kia",
+    "model": "Cerato"
+  },
+  {
+    "brand": "Kia",
+    "model": "Optima"
+  },
+  {
+    "brand": "Kia",
+    "model": "K5"
+  },
+  {
+    "brand": "Kia",
+    "model": "Soul"
+  },
+  {
+    "brand": "Kia",
+    "model": "Seltos"
+  },
+  {
+    "brand": "Kia",
+    "model": "Sportage"
+  },
+  {
+    "brand": "Kia",
+    "model": "Sorento"
+  },
+  {
+    "brand": "Kia",
+    "model": "Mohave"
+  },
+  {
+    "brand": "Renault",
+    "model": "Logan"
+  },
+  {
+    "brand": "Renault",
+    "model": "Sandero"
+  },
+  {
+    "brand": "Renault",
+    "model": "Duster"
+  },
+  {
+    "brand": "Renault",
+    "model": "Kaptur"
+  },
+  {
+    "brand": "Renault",
+    "model": "Arkana"
+  },
+  {
+    "brand": "Renault",
+    "model": "Megane"
+  },
+  {
+    "brand": "Renault",
+    "model": "Fluence"
+  },
+  {
+    "brand": "Renault",
+    "model": "Scenic"
+  },
+  {
+    "brand": "Renault",
+    "model": "Clio"
+  },
+  {
+    "brand": "Volkswagen",
+    "model": "Polo"
+  },
+  {
+    "brand": "Volkswagen",
+    "model": "Golf"
+  },
+  {
+    "brand": "Volkswagen",
+    "model": "Jetta"
+  },
+  {
+    "brand": "Volkswagen",
+    "model": "Passat"
+  },
+  {
+    "brand": "Volkswagen",
+    "model": "Tiguan"
+  },
+  {
+    "brand": "Volkswagen",
+    "model": "Touareg"
+  },
+  {
+    "brand": "Volkswagen",
+    "model": "Teramont"
+  },
+  {
+    "brand": "Volkswagen",
+    "model": "Transporter"
+  },
+  {
+    "brand": "Skoda",
+    "model": "Fabia"
+  },
+  {
+    "brand": "Skoda",
+    "model": "Rapid"
+  },
+  {
+    "brand": "Skoda",
+    "model": "Octavia"
+  },
+  {
+    "brand": "Skoda",
+    "model": "Superb"
+  },
+  {
+    "brand": "Skoda",
+    "model": "Yeti"
+  },
+  {
+    "brand": "Skoda",
+    "model": "Karoq"
+  },
+  {
+    "brand": "Skoda",
+    "model": "Kodiaq"
+  },
+  {
+    "brand": "Audi",
+    "model": "A3"
+  },
+  {
+    "brand": "Audi",
+    "model": "A4"
+  },
+  {
+    "brand": "Audi",
+    "model": "A5"
+  },
+  {
+    "brand": "Audi",
+    "model": "A6"
+  },
+  {
+    "brand": "Audi",
+    "model": "A7"
+  },
+  {
+    "brand": "Audi",
+    "model": "A8"
+  },
+  {
+    "brand": "Audi",
+    "model": "Q3"
+  },
+  {
+    "brand": "Audi",
+    "model": "Q5"
+  },
+  {
+    "brand": "Audi",
+    "model": "Q7"
+  },
+  {
+    "brand": "Audi",
+    "model": "Q8"
+  },
+  {
+    "brand": "Audi",
+    "model": "TT"
+  },
+  {
+    "brand": "BMW",
+    "model": "1 Series"
+  },
+  {
+    "brand": "BMW",
+    "model": "2 Series"
+  },
+  {
+    "brand": "BMW",
+    "model": "3 Series"
+  },
+  {
+    "brand": "BMW",
+    "model": "4 Series"
+  },
+  {
+    "brand": "BMW",
+    "model": "5 Series"
+  },
+  {
+    "brand": "BMW",
+    "model": "6 Series"
+  },
+  {
+    "brand": "BMW",
+    "model": "7 Series"
+  },
+  {
+    "brand": "BMW",
+    "model": "X1"
+  },
+  {
+    "brand": "BMW",
+    "model": "X2"
+  },
+  {
+    "brand": "BMW",
+    "model": "X3"
+  },
+  {
+    "brand": "BMW",
+    "model": "X4"
+  },
+  {
+    "brand": "BMW",
+    "model": "X5"
+  },
+  {
+    "brand": "BMW",
+    "model": "X6"
+  },
+  {
+    "brand": "BMW",
+    "model": "X7"
+  },
+  {
+    "brand": "BMW",
+    "model": "M3"
+  },
+  {
+    "brand": "BMW",
+    "model": "M5"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "A-Class"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "B-Class"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "C-Class"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "E-Class"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "S-Class"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "CLA"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "CLS"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "GLA"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "GLB"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "GLC"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "GLE"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "GLS"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "G-Class"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "V-Class"
+  },
+  {
+    "brand": "Ford",
+    "model": "Focus"
+  },
+  {
+    "brand": "Ford",
+    "model": "Fiesta"
+  },
+  {
+    "brand": "Ford",
+    "model": "Fusion"
+  },
+  {
+    "brand": "Ford",
+    "model": "Mondeo"
+  },
+  {
+    "brand": "Ford",
+    "model": "Kuga"
+  },
+  {
+    "brand": "Ford",
+    "model": "Explorer"
+  },
+  {
+    "brand": "Ford",
+    "model": "Escape"
+  },
+  {
+    "brand": "Ford",
+    "model": "Transit"
+  },
+  {
+    "brand": "Ford",
+    "model": "Mustang"
+  },
+  {
+    "brand": "Chevrolet",
+    "model": "Lanos"
+  },
+  {
+    "brand": "Chevrolet",
+    "model": "Aveo"
+  },
+  {
+    "brand": "Chevrolet",
+    "model": "Lacetti"
+  },
+  {
+    "brand": "Chevrolet",
+    "model": "Cruze"
+  },
+  {
+    "brand": "Chevrolet",
+    "model": "Malibu"
+  },
+  {
+    "brand": "Chevrolet",
+    "model": "Niva"
+  },
+  {
+    "brand": "Chevrolet",
+    "model": "Captiva"
+  },
+  {
+    "brand": "Chevrolet",
+    "model": "Orlando"
+  },
+  {
+    "brand": "Chevrolet",
+    "model": "Tahoe"
+  },
+  {
+    "brand": "Chevrolet",
+    "model": "Camaro"
+  },
+  {
+    "brand": "Opel",
+    "model": "Corsa"
+  },
+  {
+    "brand": "Opel",
+    "model": "Astra"
+  },
+  {
+    "brand": "Opel",
+    "model": "Vectra"
+  },
+  {
+    "brand": "Opel",
+    "model": "Insignia"
+  },
+  {
+    "brand": "Opel",
+    "model": "Zafira"
+  },
+  {
+    "brand": "Opel",
+    "model": "Mokka"
+  },
+  {
+    "brand": "Opel",
+    "model": "Antara"
+  },
+  {
+    "brand": "Peugeot",
+    "model": "206"
+  },
+  {
+    "brand": "Peugeot",
+    "model": "207"
+  },
+  {
+    "brand": "Peugeot",
+    "model": "208"
+  },
+  {
+    "brand": "Peugeot",
+    "model": "307"
+  },
+  {
+    "brand": "Peugeot",
+    "model": "308"
+  },
+  {
+    "brand": "Peugeot",
+    "model": "408"
+  },
+  {
+    "brand": "Peugeot",
+    "model": "508"
+  },
+  {
+    "brand": "Peugeot",
+    "model": "2008"
+  },
+  {
+    "brand": "Peugeot",
+    "model": "3008"
+  },
+  {
+    "brand": "Peugeot",
+    "model": "5008"
+  },
+  {
+    "brand": "Citroen",
+    "model": "C3"
+  },
+  {
+    "brand": "Citroen",
+    "model": "C4"
+  },
+  {
+    "brand": "Citroen",
+    "model": "C5"
+  },
+  {
+    "brand": "Citroen",
+    "model": "Berlingo"
+  },
+  {
+    "brand": "Haval",
+    "model": "Jolion"
+  },
+  {
+    "brand": "Haval",
+    "model": "M6"
+  },
+  {
+    "brand": "Haval",
+    "model": "F7"
+  },
+  {
+    "brand": "Haval",
+    "model": "F7x"
+  },
+  {
+    "brand": "Haval",
+    "model": "H3"
+  },
+  {
+    "brand": "Haval",
+    "model": "H5"
+  },
+  {
+    "brand": "Haval",
+    "model": "H6"
+  },
+  {
+    "brand": "Haval",
+    "model": "H7"
+  },
+  {
+    "brand": "Haval",
+    "model": "H9"
+  },
+  {
+    "brand": "Haval",
+    "model": "Dargo"
+  },
+  {
+    "brand": "Geely",
+    "model": "Emgrand"
+  },
+  {
+    "brand": "Geely",
+    "model": "Atlas"
+  },
+  {
+    "brand": "Geely",
+    "model": "Atlas Pro"
+  },
+  {
+    "brand": "Geely",
+    "model": "Coolray"
+  },
+  {
+    "brand": "Geely",
+    "model": "Monjaro"
+  },
+  {
+    "brand": "Geely",
+    "model": "Tugella"
+  },
+  {
+    "brand": "Geely",
+    "model": "Okavango"
+  },
+  {
+    "brand": "Geely",
+    "model": "Belgee X50"
+  },
+  {
+    "brand": "Chery",
+    "model": "Amulet"
+  },
+  {
+    "brand": "Chery",
+    "model": "Bonus"
+  },
+  {
+    "brand": "Chery",
+    "model": "Tiggo 2"
+  },
+  {
+    "brand": "Chery",
+    "model": "Tiggo 4"
+  },
+  {
+    "brand": "Chery",
+    "model": "Tiggo 7"
+  },
+  {
+    "brand": "Chery",
+    "model": "Tiggo 8"
+  },
+  {
+    "brand": "Chery",
+    "model": "Tiggo 9"
+  },
+  {
+    "brand": "Chery",
+    "model": "Arrizo 8"
+  },
+  {
+    "brand": "Exeed",
+    "model": "LX"
+  },
+  {
+    "brand": "Exeed",
+    "model": "TXL"
+  },
+  {
+    "brand": "Exeed",
+    "model": "VX"
+  },
+  {
+    "brand": "Exeed",
+    "model": "RX"
+  },
+  {
+    "brand": "Omoda",
+    "model": "C5"
+  },
+  {
+    "brand": "Omoda",
+    "model": "S5"
+  },
+  {
+    "brand": "Changan",
+    "model": "Alsvin"
+  },
+  {
+    "brand": "Changan",
+    "model": "CS35 Plus"
+  },
+  {
+    "brand": "Changan",
+    "model": "CS55 Plus"
+  },
+  {
+    "brand": "Changan",
+    "model": "CS75 Plus"
+  },
+  {
+    "brand": "Changan",
+    "model": "UNI-K"
+  },
+  {
+    "brand": "Changan",
+    "model": "UNI-T"
+  },
+  {
+    "brand": "Changan",
+    "model": "UNI-V"
+  },
+  {
+    "brand": "Jetour",
+    "model": "Dashing"
+  },
+  {
+    "brand": "Jetour",
+    "model": "X70 Plus"
+  },
+  {
+    "brand": "Jetour",
+    "model": "X90 Plus"
+  },
+  {
+    "brand": "Jetour",
+    "model": "T2"
+  },
+  {
+    "brand": "Tank",
+    "model": "300"
+  },
+  {
+    "brand": "Tank",
+    "model": "500"
+  },
+  {
+    "brand": "Tank",
+    "model": "700"
+  },
+  {
+    "brand": "Lexus",
+    "model": "IS"
+  },
+  {
+    "brand": "Lexus",
+    "model": "ES"
+  },
+  {
+    "brand": "Lexus",
+    "model": "GS"
+  },
+  {
+    "brand": "Lexus",
+    "model": "LS"
+  },
+  {
+    "brand": "Lexus",
+    "model": "NX"
+  },
+  {
+    "brand": "Lexus",
+    "model": "RX"
+  },
+  {
+    "brand": "Lexus",
+    "model": "GX"
+  },
+  {
+    "brand": "Lexus",
+    "model": "LX"
+  },
+  {
+    "brand": "Infiniti",
+    "model": "G"
+  },
+  {
+    "brand": "Infiniti",
+    "model": "Q50"
+  },
+  {
+    "brand": "Infiniti",
+    "model": "Q70"
+  },
+  {
+    "brand": "Infiniti",
+    "model": "FX"
+  },
+  {
+    "brand": "Infiniti",
+    "model": "QX50"
+  },
+  {
+    "brand": "Infiniti",
+    "model": "QX60"
+  },
+  {
+    "brand": "Infiniti",
+    "model": "QX70"
+  },
+  {
+    "brand": "Infiniti",
+    "model": "QX80"
+  },
+  {
+    "brand": "Land Rover",
+    "model": "Freelander"
+  },
+  {
+    "brand": "Land Rover",
+    "model": "Discovery"
+  },
+  {
+    "brand": "Land Rover",
+    "model": "Discovery Sport"
+  },
+  {
+    "brand": "Land Rover",
+    "model": "Defender"
+  },
+  {
+    "brand": "Land Rover",
+    "model": "Range Rover"
+  },
+  {
+    "brand": "Land Rover",
+    "model": "Range Rover Sport"
+  },
+  {
+    "brand": "Land Rover",
+    "model": "Evoque"
+  },
+  {
+    "brand": "Land Rover",
+    "model": "Velar"
+  },
+  {
+    "brand": "Porsche",
+    "model": "Cayenne"
+  },
+  {
+    "brand": "Porsche",
+    "model": "Macan"
+  },
+  {
+    "brand": "Porsche",
+    "model": "Panamera"
+  },
+  {
+    "brand": "Porsche",
+    "model": "911"
+  },
+  {
+    "brand": "Porsche",
+    "model": "Taycan"
+  },
+  {
+    "brand": "Volvo",
+    "model": "S40"
+  },
+  {
+    "brand": "Volvo",
+    "model": "S60"
+  },
+  {
+    "brand": "Volvo",
+    "model": "S80"
+  },
+  {
+    "brand": "Volvo",
+    "model": "S90"
+  },
+  {
+    "brand": "Volvo",
+    "model": "V40"
+  },
+  {
+    "brand": "Volvo",
+    "model": "V60"
+  },
+  {
+    "brand": "Volvo",
+    "model": "V90"
+  },
+  {
+    "brand": "Volvo",
+    "model": "XC40"
+  },
+  {
+    "brand": "Volvo",
+    "model": "XC60"
+  },
+  {
+    "brand": "Volvo",
+    "model": "XC70"
+  },
+  {
+    "brand": "Volvo",
+    "model": "XC90"
+  },
+  {
+    "brand": "Suzuki",
+    "model": "Swift"
+  },
+  {
+    "brand": "Suzuki",
+    "model": "SX4"
+  },
+  {
+    "brand": "Suzuki",
+    "model": "Vitara"
+  },
+  {
+    "brand": "Suzuki",
+    "model": "Grand Vitara"
+  },
+  {
+    "brand": "Suzuki",
+    "model": "Jimny"
+  },
+  {
+    "brand": "Daewoo",
+    "model": "Matiz"
+  },
+  {
+    "brand": "Daewoo",
+    "model": "Nexia"
+  },
+  {
+    "brand": "Daewoo",
+    "model": "Gentra"
+  },
+  {
+    "brand": "Datsun",
+    "model": "on-DO"
+  },
+  {
+    "brand": "Datsun",
+    "model": "mi-DO"
+  },
+  {
+    "brand": "Lifan",
+    "model": "Solano"
+  },
+  {
+    "brand": "Lifan",
+    "model": "X50"
+  },
+  {
+    "brand": "Lifan",
+    "model": "X60"
+  },
+  {
+    "brand": "Lifan",
+    "model": "Myway"
+  },
+  {
+    "brand": "Great Wall",
+    "model": "Hover H3"
+  },
+  {
+    "brand": "Great Wall",
+    "model": "Hover H5"
+  },
+  {
+    "brand": "Great Wall",
+    "model": "Poer"
+  },
+  {
+    "brand": "Great Wall",
+    "model": "Wingle"
+  },
+  {
+    "brand": "Tesla",
+    "model": "Model 3"
+  },
+  {
+    "brand": "Tesla",
+    "model": "Model Y"
+  },
+  {
+    "brand": "Tesla",
+    "model": "Model S"
+  },
+  {
+    "brand": "Tesla",
+    "model": "Model X"
+  },
+  {
+    "brand": "Zeekr",
+    "model": "001"
+  },
+  {
+    "brand": "Zeekr",
+    "model": "007"
+  },
+  {
+    "brand": "Zeekr",
+    "model": "009"
+  },
+  {
+    "brand": "Zeekr",
+    "model": "X"
+  },
+  {
+    "brand": "Li Auto",
+    "model": "L6"
+  },
+  {
+    "brand": "Li Auto",
+    "model": "L7"
+  },
+  {
+    "brand": "Li Auto",
+    "model": "L8"
+  },
+  {
+    "brand": "Li Auto",
+    "model": "L9"
+  },
+  {
+    "brand": "Moskvich",
+    "model": "3"
+  },
+  {
+    "brand": "Moskvich",
+    "model": "3e"
+  },
+  {
+    "brand": "Moskvich",
+    "model": "6"
+  },
+  {
+    "brand": "Moskvich",
+    "model": "8"
+  },
+  {
+    "brand": "Dodge",
+    "model": "Caliber"
+  },
+  {
+    "brand": "Dodge",
+    "model": "Charger"
+  },
+  {
+    "brand": "Dodge",
+    "model": "Challenger"
+  },
+  {
+    "brand": "Dodge",
+    "model": "Journey"
+  },
+  {
+    "brand": "Dodge",
+    "model": "RAM"
+  },
+  {
+    "brand": "Jeep",
+    "model": "Renegade"
+  },
+  {
+    "brand": "Jeep",
+    "model": "Compass"
+  },
+  {
+    "brand": "Jeep",
+    "model": "Cherokee"
+  },
+  {
+    "brand": "Jeep",
+    "model": "Grand Cherokee"
+  },
+  {
+    "brand": "Jeep",
+    "model": "Wrangler"
+  },
+  {
+    "brand": "Fiat",
+    "model": "Punto"
+  },
+  {
+    "brand": "Fiat",
+    "model": "Albea"
+  },
+  {
+    "brand": "Fiat",
+    "model": "Doblo"
+  },
+  {
+    "brand": "Fiat",
+    "model": "500"
+  },
+  {
+    "brand": "MINI",
+    "model": "Cooper"
+  },
+  {
+    "brand": "MINI",
+    "model": "Clubman"
+  },
+  {
+    "brand": "MINI",
+    "model": "Countryman"
+  }
+]
