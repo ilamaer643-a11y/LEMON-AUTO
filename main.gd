@@ -6,7 +6,6 @@ var selected:Dictionary={}
 var owned=false
 var root:VBoxContainer
 var info:VBoxContainer
-var car:Node3D
 var message=""
 func _ready():
 	var th=Theme.new()
@@ -73,7 +72,7 @@ func page(o:bool):
 	root.add_child(body)
 	body.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	var scroll=ScrollContainer.new()
-	scroll.custom_minimum_size.y=250
+	scroll.custom_minimum_size.y=180
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_child(scroll)
 	var list=VBoxContainer.new()
@@ -92,10 +91,14 @@ func select_car(item:Dictionary):
 	for child in info.get_children():
 		info.remove_child(child)
 		child.queue_free()
-	label(info,item.name,30)
-	preview(item)
-	label(info,"Цена: %d руб. | Пробег: %d км"%[item.price,item.mileage])
-	label(info,"Состояние: %d%%"%item.condition if item.inspected or owned else "Требуется диагностика")
+	var panel=PanelContainer.new()
+	info.add_child(panel)
+	var details=VBoxContainer.new()
+	panel.add_child(details)
+	label(details,item.name,30)
+	label(details,"Карточка автомобиля",18)
+	label(details,"Цена: %d руб. | Пробег: %d км"%[item.price,item.mileage])
+	label(details,"Состояние: %d%%"%item.condition if item.inspected or owned else "Требуется диагностика")
 	var a=VBoxContainer.new()
 	info.add_child(a)
 	if owned:
@@ -152,72 +155,6 @@ func sell():
 	garage.erase(selected)
 	save_game()
 	page(true)
-func box_mesh(p:Node3D,pos:Vector3,dim:Vector3,c:Color):
-	var m=MeshInstance3D.new()
-	var b=BoxMesh.new()
-	b.size=dim
-	m.mesh=b
-	var mat=StandardMaterial3D.new()
-	mat.albedo_color=c
-	m.material_override=mat
-	p.add_child(m)
-	m.position=pos
-func preview(item:Dictionary):
-	var c=SubViewportContainer.new()
-	c.stretch=true
-	c.custom_minimum_size=Vector2(0,200)
-	c.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	info.add_child(c)
-	var v=SubViewport.new()
-	v.own_world_3d=true
-	v.render_target_update_mode=SubViewport.UPDATE_ALWAYS
-	c.add_child(v)
-	var s=Node3D.new()
-	v.add_child(s)
-	var cam=Camera3D.new()
-	s.add_child(cam)
-	cam.position=Vector3(3.8,2.4,4.5)
-	cam.look_at(Vector3(0,0.5,0))
-	cam.current=true
-	var light=DirectionalLight3D.new()
-	s.add_child(light)
-	light.rotation_degrees=Vector3(-50,-35,0)
-	light.light_energy=1.5
-	var env=WorldEnvironment.new()
-	env.environment=Environment.new()
-	env.environment.background_mode=Environment.BG_COLOR
-	env.environment.background_color=Color("20252c")
-	env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color=Color.WHITE
-	env.environment.ambient_light_energy=0.6
-	s.add_child(env)
-	box_mesh(s,Vector3(0,-0.1,0),Vector3(12,0.2,12),Color("41454a"))
-	car=Node3D.new()
-	s.add_child(car)
-	var paint=Color.from_hsv(float(item.color),0.55,0.65)
-	box_mesh(car,Vector3(0,0.65,0),Vector3(1.8,0.65,4.2),paint)
-	box_mesh(car,Vector3(0,1.15,0.1),Vector3(1.55,0.55,2.1),Color("263746"))
-	box_mesh(car,Vector3(0,1.46,0.1),Vector3(1.6,0.1,1.8),paint)
-	for x in [-0.88,0.88]:
-		for z in [-1.35,1.35]:
-			var w=MeshInstance3D.new()
-			var cylinder=CylinderMesh.new()
-			cylinder.top_radius=0.36
-			cylinder.bottom_radius=0.36
-			cylinder.height=0.28
-			w.mesh=cylinder
-			var mat=StandardMaterial3D.new()
-			mat.albedo_color=Color("151515")
-			w.material_override=mat
-			car.add_child(w)
-			w.position=Vector3(x,0.36,z)
-			w.rotation_degrees.z=90
-		box_mesh(car,Vector3(x*0.7,0.72,-2.11),Vector3(0.45,0.18,0.05),Color.WHITE)
-		box_mesh(car,Vector3(x*0.7,0.72,2.11),Vector3(0.45,0.18,0.05),Color.RED)
-	c.gui_input.connect(func(event):
-		if event is InputEventScreenDrag: car.rotate_y(event.relative.x*0.012)
-		if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT: car.rotate_y(event.relative.x*0.012))
-
 var sound_player:AudioStreamPlayer
 func play_effect(freq:float=660.0):
 	if not is_instance_valid(sound_player):
