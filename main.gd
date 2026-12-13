@@ -11,6 +11,11 @@ var player_name=""
 var city=""
 var query=""
 var catalog:Array=[]
+var plates:Array=[]
+var ferrari_bought=false
+var plate_offer={}
+var cities_list=["Омск","Москва","Новосибирск","Тюмень","Екатеринбург"]
+var road_estimates=[[0,2700,650,630,950],[2700,0,3350,2100,1800],[650,3350,0,1280,1600],[630,2100,1280,0,330],[950,1800,1600,330,0]]
 var day:int=1
 var jobs_done:int=0
 var tutorial:int=0
@@ -42,10 +47,10 @@ func generate():
 		if i>=4 and not catalog.is_empty():
 			var entry:Dictionary=catalog.pick_random()
 			model_name=str(entry.brand)+" "+str(entry.model)
-		market.append({"name":model_name,"price":randi_range(85000,175000),"condition":randi_range(35,85),"mileage":randi_range(120000,280000),"inspected":false,"cost":0,"color":randf()})
+		market.append({"name":model_name,"city":city if i<4 else cities_list.pick_random(),"price":randi_range(85000,175000),"condition":randi_range(35,85),"mileage":randi_range(120000,280000),"inspected":false,"cost":0,"color":randf()})
 func save_game():
 	var f=FileAccess.open("user://lemon.json",FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"cash":cash,"market":market,"garage":garage,"player_name":player_name,"city":city,"day":day,"jobs_done":jobs_done,"tutorial":tutorial}))
+	if f: f.store_string(JSON.stringify({"cash":cash,"market":market,"garage":garage,"player_name":player_name,"city":city,"day":day,"jobs_done":jobs_done,"tutorial":tutorial,"plates":plates,"ferrari_bought":ferrari_bought}))
 func load_game():
 	if FileAccess.file_exists("user://lemon.json"):
 		var f=FileAccess.open("user://lemon.json",FileAccess.READ)
@@ -59,6 +64,8 @@ func load_game():
 			day=int(d.get("day",1))
 			jobs_done=int(d.get("jobs_done",0))
 			tutorial=int(d.get("tutorial",0))
+			plates=d.get("plates",[])
+			ferrari_bought=d.get("ferrari_bought",false)
 func label(p:Node,s:String,n:int=22):
 	var l=Label.new()
 	l.text=s
@@ -151,7 +158,7 @@ func page(o:bool):
 		label(card,item.name,25)
 		var price_label=label(card,"%d руб."%item.price,30)
 		price_label.modulate=Color("a0e5b3")
-		label(card,"%d км  |  %s"%[item.mileage,city],18)
+		label(card,"%d км  |  %s"%[item.mileage,item.get("city",city)],18)
 		btn(card,"Подробнее",func(): detail_page(item))
 	search.text_submitted.connect(func(t): query=t; page(owned))
 	btn(root,"Найти",func(): query=search.text; page(owned))
@@ -160,7 +167,11 @@ func page(o:bool):
 	btn(nav,"Рынок",func(): query=""; page(false))
 	btn(nav,"Гараж",func(): query=""; page(true))
 	btn(nav,"Миша",func(): mentor_speak("Сначала осмотр, потом торг."))
-	btn(root,"Подработки",jobs_page)
+	var services=HBoxContainer.new()
+	root.add_child(services)
+	btn(services,"Работа",jobs_page)
+	btn(services,"ГРЗ",plates_page)
+	btn(services,"Ferrari",ferrari_page)
 	if not owned: btn(root,"Следующий день",func(): day+=1; generate(); save_game(); page(false))
 func detail_page(item:Dictionary):
 	new_screen()
@@ -186,11 +197,13 @@ func select_car(item:Dictionary):
 	info.add_child(a)
 	if owned:
 		btn(a,"Ремонт 8 000 руб.",repair)
+		btn(a,"МРЭО: присвоить номер",func(): assign_plate_page())
 		btn(a,"Продать %d руб."%sale_price(),sell)
 	else:
 		btn(a,"Диагностика 500 руб.",inspect_car)
 		btn(a,"Торг",haggle)
-		btn(a,"Купить",buy)
+		label(a,"Доставка: %d руб. (оценка)"%delivery_cost(selected),18)
+		btn(a,"Купить с доставкой",buy)
 func refresh(s:String):
 	message=s
 	var item=selected
@@ -212,10 +225,14 @@ func haggle():
 		refresh("Продавец согласился")
 	else: refresh("Продавец отказался")
 func buy():
-	if cash<selected.price:
+	var shipping=delivery_cost(selected)
+	if cash<selected.price+shipping:
 		refresh("Недостаточно денег")
 		return
-	cash-=int(selected.price)
+	cash-=int(selected.price)+shipping
+	selected.cost+=shipping
+	if shipping>0: day+=maxi(1,ceili(float(shipping)/5000.0))
+	selected.city=city
 	selected.cost+=selected.price
 	garage.append(selected)
 	if tutorial<3: tutorial=3
@@ -279,6 +296,7 @@ func jobs_page():
 	btn(root,"Предпродажная подготовка · 2 000 руб.",func(): complete_job(2000))
 	btn(root,"Назад",func(): page(false))
 func complete_job(reward:int):
+	reward=int(reward*randf_range(0.7,1.3))
 	cash+=reward
 	day+=1
 	jobs_done+=1
@@ -286,3 +304,83 @@ func complete_job(reward:int):
 	save_game()
 	play_effect(990.0)
 	page(false)
+
+func delivery_cost(item:Dictionary)->int:
+	var origin=str(item.get("city",city))
+	if origin==city: return 0
+	var a=cities_list.find(origin)
+	var b=cities_list.find(city)
+	if a<0 or b<0: return 15000
+	return int(road_estimates[a][b]*12+1500)
+func plates_page():
+	new_screen()
+	label(root,"Госномера и МРЭО",28)
+	label(root,"Баланс: %d руб."%cash,24)
+	var scroll=ScrollContainer.new()
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	root.add_child(scroll)
+	var list=VBoxContainer.new()
+	list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	if plate_offer.is_empty():
+		var region=str({"Омск":55,"Москва":77,"Новосибирск":54,"Тюмень":72,"Екатеринбург":66}.get(city,55))
+		var letter=["А","В","Е","К","М","Н","О","Р","С","Т","У","Х"].pick_random()
+		plate_offer={"number":"%s %03d %s%s %s"%[letter,[111,222,333,555,777,999].pick_random(),letter,letter,region],"price":randi_range(30000,180000)}
+	label(list,"Предложение рынка",22)
+	btn(list,"%s | %d руб."%[plate_offer.number,plate_offer.price],purchase_plate)
+	for plate in plates:
+		label(list,str(plate.number)+" • на сохранении",22)
+		btn(list,"Продать за %d руб."%int(plate.price*0.85),func(): sell_plate(plate))
+	btn(root,"Назад",func(): page(false))
+func purchase_plate():
+	if cash<plate_offer.price: return
+	for plate in plates:
+		if plate.number==plate_offer.number: return
+	for item in garage:
+		if item.get("plate","")==plate_offer.number: return
+	cash-=int(plate_offer.price)
+	plates.append(plate_offer.duplicate())
+	plate_offer={}
+	save_game()
+	plates_page()
+func sell_plate(plate:Dictionary):
+	if not plates.has(plate): return
+	cash+=int(plate.price*0.85)
+	plates.erase(plate)
+	save_game()
+	plates_page()
+func assign_plate_page():
+	new_screen()
+	label(root,"МРЭО • госпошлина 3000 руб.",22)
+	if selected.has("plate"): label(root,"Установлен: "+str(selected.plate),22)
+	for plate in plates:
+		btn(root,str(plate.number),func(): assign_plate(plate))
+	btn(root,"Назад",func(): detail_page(selected))
+func assign_plate(plate:Dictionary):
+	if cash<3000 or not plates.has(plate): return
+	if selected.has("plate"):
+		plates.append({"number":selected.plate,"price":selected.get("plate_value",0)})
+	cash-=3000
+	selected.cost+=3000
+	selected.plate=plate.number
+	selected.plate_value=plate.price
+	plates.erase(plate)
+	save_game()
+	detail_page(selected)
+func ferrari_page():
+	new_screen()
+	label(root,"Ferrari 296 GTB",32)
+	label(root,"45 000 000 руб.",32)
+	label(root,"Тачка невозврата" if ferrari_bought else "Главная цель кампании",22)
+	if not ferrari_bought:
+		btn(root,"Купить Ferrari",purchase_ferrari)
+	btn(root,"Назад",func(): page(false))
+func purchase_ferrari():
+	if ferrari_bought or cash<45000000: return
+	cash-=45000000
+	ferrari_bought=true
+	garage.append({"name":"Ferrari 296 GTB","price":45000000,"condition":100,"mileage":0,"inspected":true,"cost":45000000,"city":city})
+	message="Тачка невозврата! Кампания завершена. Свободная игра."
+	save_game()
+	mentor_speak(message)
+	page(true)
