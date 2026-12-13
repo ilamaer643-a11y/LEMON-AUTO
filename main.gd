@@ -39,7 +39,7 @@ func btn(p:Node,s:String,a:Callable):
 	b.custom_minimum_size=Vector2(0,48)
 	b.add_theme_font_size_override("font_size",20)
 	p.add_child(b)
-	b.pressed.connect(a)
+	b.pressed.connect(func(): play_effect(); a.call())
 func page(o:bool):
 	owned=o
 	if is_instance_valid(root):
@@ -48,7 +48,9 @@ func page(o:bool):
 	root=VBoxContainer.new()
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,16)
-	label(root,"LEMON AUTO   |   %d ₽"%cash,30)
+	label(root,"ОПЕРАЦИЯ ФЕРРАРИ | %d ₽"%cash,26)
+	btn(root,"Совет Миши",func(): mentor_speak("Сначала осмотр, потом торг. Не трать все деньги на первую машину."))
+	animate_page()
 	var nav=HBoxContainer.new()
 	root.add_child(nav)
 	btn(nav,"Авторынок",func(): page(false))
@@ -118,6 +120,7 @@ func buy():
 	garage.append(selected)
 	market.erase(selected)
 	message="Автомобиль куплен"
+	play_effect(440.0)
 	save_game()
 	page(true)
 func repair():
@@ -131,6 +134,7 @@ func sale_price()->int:
 func sell():
 	var p=sale_price()
 	cash+=p
+	play_effect(990.0)
 	message="Продано. Прибыль: %d ₽"%(p-selected.cost)
 	garage.erase(selected)
 	save_game()
@@ -200,3 +204,28 @@ func preview(item:Dictionary):
 	c.gui_input.connect(func(event):
 		if event is InputEventScreenDrag: car.rotate_y(event.relative.x*0.012)
 		if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT: car.rotate_y(event.relative.x*0.012))
+
+var sound_player:AudioStreamPlayer
+func play_effect(freq:float=660.0):
+	if not is_instance_valid(sound_player):
+		sound_player=AudioStreamPlayer.new()
+		add_child(sound_player)
+	var wav=AudioStreamWAV.new()
+	wav.format=AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate=22050
+	var bytes=PackedByteArray()
+	bytes.resize(6614)
+	for i in range(3307):
+		var t=float(i)/22050.0
+		var sample=int(sin(TAU*freq*t)*12000.0*exp(-t*24.0))
+		bytes.encode_s16(i*2,sample)
+	wav.data=bytes
+	sound_player.stream=wav
+	sound_player.play()
+func mentor_speak(words:String):
+	var voices=DisplayServer.tts_get_voices_for_language("ru")
+	if not voices.is_empty():
+		DisplayServer.tts_speak(words,voices[0],80,0.85,0.9)
+func animate_page():
+	root.modulate.a=0.0
+	create_tween().tween_property(root,"modulate:a",1.0,0.18)
