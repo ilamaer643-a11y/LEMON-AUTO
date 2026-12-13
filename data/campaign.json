@@ -1,0 +1,13 @@
+{
+  "starting_cash": 150000,
+  "target": {
+    "brand": "Ferrari",
+    "model": "F80",
+    "price_rub": 830000000,
+    "horsepower": 1200,
+    "production": 799
+  },
+  "endless_after_purchase": true,
+  "price_basis": "Indicative Russian import market estimate Q3 2026, not verified maximum listing",
+  "source": "https://importburo.ru/articles/ferrari-f80/"
+}
