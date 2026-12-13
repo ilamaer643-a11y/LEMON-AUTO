@@ -11,6 +11,9 @@ var player_name=""
 var city=""
 var query=""
 var catalog:Array=[]
+var day:int=1
+var jobs_done:int=0
+var tutorial:int=0
 func _ready():
 	var th=Theme.new()
 	var normal=StyleBoxFlat.new()
@@ -42,7 +45,7 @@ func generate():
 		market.append({"name":model_name,"price":randi_range(85000,175000),"condition":randi_range(35,85),"mileage":randi_range(120000,280000),"inspected":false,"cost":0,"color":randf()})
 func save_game():
 	var f=FileAccess.open("user://lemon.json",FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"cash":cash,"market":market,"garage":garage,"player_name":player_name,"city":city}))
+	if f: f.store_string(JSON.stringify({"cash":cash,"market":market,"garage":garage,"player_name":player_name,"city":city,"day":day,"jobs_done":jobs_done,"tutorial":tutorial}))
 func load_game():
 	if FileAccess.file_exists("user://lemon.json"):
 		var f=FileAccess.open("user://lemon.json",FileAccess.READ)
@@ -53,6 +56,9 @@ func load_game():
 			garage=d.get("garage",[])
 			player_name=d.get("player_name","")
 			city=d.get("city","")
+			day=int(d.get("day",1))
+			jobs_done=int(d.get("jobs_done",0))
+			tutorial=int(d.get("tutorial",0))
 func label(p:Node,s:String,n:int=22):
 	var l=Label.new()
 	l.text=s
@@ -103,7 +109,11 @@ func page(o:bool):
 	new_screen()
 	label(root,"ОПЕРАЦИЯ ФЕРРАРИ",26)
 	label(root,"%d руб."%cash,36)
-	label(root,city+"  |  Цель: 45 000 000 руб.",18)
+	label(root,city+"  |  День %d"%day,18)
+	label(root,"Цель: 45 000 000 руб.",18)
+	if tutorial<5:
+		var hint=label(root,["Миша: открой объявление и проверь машину.","Миша: попробуй договориться о цене.","Миша: купи машину, оставив резерв.","Миша: оцени расходы на ремонт.","Миша: продай машину и посчитай прибыль."][tutorial],18)
+		hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var progress=ProgressBar.new()
 	progress.max_value=45000000
 	progress.value=cash
@@ -150,7 +160,8 @@ func page(o:bool):
 	btn(nav,"Рынок",func(): query=""; page(false))
 	btn(nav,"Гараж",func(): query=""; page(true))
 	btn(nav,"Миша",func(): mentor_speak("Сначала осмотр, потом торг."))
-	if not owned: btn(root,"Новые объявления",func(): generate(); save_game(); page(false))
+	btn(root,"Подработки",jobs_page)
+	if not owned: btn(root,"Следующий день",func(): day+=1; generate(); save_game(); page(false))
 func detail_page(item:Dictionary):
 	new_screen()
 	btn(root,"Назад",func(): page(owned))
@@ -189,11 +200,13 @@ func inspect_car():
 	if selected.inspected or cash<500: return
 	cash-=500
 	selected.inspected=true
+	if tutorial==0: tutorial=1
 	selected.cost+=500
 	refresh("Диагностика завершена")
 func haggle():
 	if selected.get("negotiated",false): return
 	selected.negotiated=true
+	if tutorial==1: tutorial=2
 	if randf()<0.7:
 		selected.price=int(selected.price*0.92)
 		refresh("Продавец согласился")
@@ -205,6 +218,7 @@ func buy():
 	cash-=int(selected.price)
 	selected.cost+=selected.price
 	garage.append(selected)
+	if tutorial<3: tutorial=3
 	market.erase(selected)
 	message="Автомобиль куплен"
 	play_effect(440.0)
@@ -214,6 +228,7 @@ func repair():
 	if cash<8000 or selected.condition>=100: return
 	cash-=8000
 	selected.cost+=8000
+	if tutorial==3: tutorial=4
 	selected.condition=mini(100,int(selected.condition)+20)
 	refresh("Ремонт выполнен")
 func sale_price()->int:
@@ -224,6 +239,8 @@ func sell():
 	play_effect(990.0)
 	message="Продано. Прибыль: %d руб."%(p-selected.cost)
 	garage.erase(selected)
+	if tutorial>=3 and tutorial<5: tutorial=5
+	if cash>=45000000: message+=" | Цель достигнута: Ferrari доступна!"
 	save_game()
 	page(true)
 var sound_player:AudioStreamPlayer
@@ -250,3 +267,22 @@ func mentor_speak(words:String):
 func animate_page():
 	root.modulate.a=0.0
 	create_tween().tween_property(root,"modulate:a",1.0,0.18)
+
+func jobs_page():
+	new_screen()
+	label(root,"Подработки",32)
+	label(root,"Баланс: %d руб."%cash,26)
+	var hint=label(root,"Даже без денег можно заработать на следующую сделку. Заказ занимает один игровой день.",20)
+	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	btn(root,"Подбор автомобиля · 5 000 руб.",func(): complete_job(5000))
+	btn(root,"Перегон автомобиля · 3 500 руб.",func(): complete_job(3500))
+	btn(root,"Предпродажная подготовка · 2 000 руб.",func(): complete_job(2000))
+	btn(root,"Назад",func(): page(false))
+func complete_job(reward:int):
+	cash+=reward
+	day+=1
+	jobs_done+=1
+	message="Заказ выполнен. Заработано %d руб."%reward
+	save_game()
+	play_effect(990.0)
+	page(false)
