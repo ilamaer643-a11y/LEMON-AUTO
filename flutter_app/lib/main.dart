@@ -72,8 +72,13 @@ class _GameState extends State<Game> with WidgetsBindingObserver {
  Text('Рыночная оценка: ${rub(c['value'])}'),
  if(!owned)...[
  const Divider(),Text('Продавец: ${c['seller']??'Владелец'}'),
+ const Text('Переписка',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold)),
+ for(final m in (c['chat'] as List? ?? [])) Align(alignment:m['mine']==true?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.symmetric(vertical:4),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:m['mine']==true?const Color(0xff17685d):const Color(0xff304052),borderRadius:BorderRadius.circular(14)),child:Text(m['text'].toString()))),
  Text(c['reply']??'Здравствуйте! Автомобиль в продаже.'),
- action('Предложить цену на 5% ниже',c['negotiated']==true?null:()=>{act((){final offer=(c['price']*.95).round();c['negotiated']=true;advance(15);if(offer>=(c['floor']??c['price'])&&rng.nextInt(100)<75){c['price']=offer;c['reply']='Договорились.';}else{c['reply']='Нет, пока не готов уступить.';}}),local((){})}),
+ Wrap(spacing:8,children:[for(final q in ['Причина продажи?','Есть ДТП?','Что требует ремонта?']) OutlinedButton(onPressed:()=>{act((){final chat=(c['chat'] as List? ?? []);if(chat.any((m)=>m['text']==q))return;chat.add({'mine':true,'text':q});chat.add({'mine':false,'text':q=='Причина продажи?'?'Нужны деньги на другую машину.':q=='Есть ДТП?'?(parts(c)['Кузов']<65?'Были кузовные работы.':'Серьёзных ДТП не было.'):(parts(c)['Двигатель']<60?'Двигатель стоит проверить.':'Лучше посмотреть при встрече.')});c['chat']=chat;advance(5);}),local((){})},child:Text(q))]),
+ TextFormField(initialValue:(c['price']*.95).round().toString(),keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Ваше предложение, ₽'),onChanged:(v)=>c['offer']=int.tryParse(v)),
+
+ action('Отправить предложение', (c['offers']??0)>=3?null:()=>{act((){final offer=(c['offer']??(c['price']*.95).round()) as int;if(offer<=0||offer>c['price'])return;c['offers']=(c['offers']??0)+1;final chat=(c['chat'] as List? ?? []);chat.add({'mine':true,'text':'Предлагаю ${rub(offer)}'});c['chat']=chat;advance(15);if(offer>=(c['floor']??c['price'])&&rng.nextInt(100)<75){c['price']=offer;c['reply']='Договорились.';}else{c['reply']='Нет, пока не готов уступить.';if(offer<c['floor']*.8)reputation=max(0,reputation-2);}chat.add({'mine':false,'text':c['reply']});}),local((){})}),
  action('Назначить встречу через час',c['meeting']!=null||c['known']==true?null:()=>{act(()=>c['meeting']=minutes+60),local((){})}),
  if(c['meeting']!=null)Text('До встречи: ${max(0,(c['meeting'] as int)-minutes)} мин'),
  action('Прибыть на встречу',c['meeting']==null||minutes>=(c['meeting'] as int)?null:()=>{act(()=>advance((c['meeting'] as int)-minutes)),local((){})}),
