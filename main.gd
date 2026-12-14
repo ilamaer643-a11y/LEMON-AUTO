@@ -349,6 +349,9 @@ func select_car(item:Dictionary):
 		bar.custom_minimum_size.y=22
 		diagnostic.add_child(bar)
 		muted(diagnostic,"Общая оценка: %d из 100"%condition)
+		ensure_parts(item)
+		for part in item.parts:
+			part_meter(diagnostic,part,int(item.parts[part]))
 		muted(diagnostic,"Требуется ремонт" if condition<60 else ("Есть следы эксплуатации" if condition<85 else "Хорошее состояние"))
 	else:
 		muted(diagnostic,"Состояние неизвестно. Проверь автомобиль перед покупкой.")
@@ -359,7 +362,7 @@ func select_car(item:Dictionary):
 		stat_line(deal,"Вложено",money(int(item.cost)))
 		stat_line(deal,"Оценка продажи",money(sale_price()))
 		stat_line(deal,"Ожидаемый результат",money(sale_price()-int(item.cost)))
-		btn(deal,"Ремонт • 8 000 руб.",repair)
+		btn(deal,"Сервис и ремонт",service_page)
 		btn(deal,"Госномер и МРЭО",assign_plate_page)
 		primary(deal,"Продать за "+money(sale_price()),sell)
 	else:
@@ -403,6 +406,7 @@ func inspect_car():
 	if selected.inspected or cash<500: return
 	cash-=500
 	selected.inspected=true
+	ensure_parts(selected)
 	if tutorial==0: tutorial=1
 	selected.cost+=500
 	refresh("Диагностика завершена")
@@ -677,3 +681,63 @@ func estimated_market_base(brand:String)->int:
 		"haval","geely","chery","exeed","tank": return 1900000
 		"toyota","honda","mazda","nissan": return 850000
 		_: return 650000
+
+func ensure_parts(item:Dictionary):
+	if item.has("parts"): return
+	var parts={}
+	for part in ["Двигатель","Коробка передач","Подвеска","Кузов","Электрика"]:
+		parts[part]=clampi(int(item.condition)+randi_range(-12,12),10,100)
+	item["parts"]=parts
+	recalculate_condition(item)
+	save_game()
+func recalculate_condition(item:Dictionary):
+	var total=0
+	for part in item.parts: total+=int(item.parts[part])
+	item.condition=roundi(float(total)/maxi(1,item.parts.size()))
+func part_meter(parent:Node,part:String,value:int):
+	stat_line(parent,part,"%d%%"%value)
+	var meter=ProgressBar.new()
+	meter.max_value=100
+	meter.value=value
+	meter.show_percentage=false
+	meter.custom_minimum_size.y=8
+	var color="e45c65" if value<50 else ("e5b75e" if value<80 else "70cf9c")
+	meter.add_theme_stylebox_override("fill",ui_style(color,color,4))
+	parent.add_child(meter)
+func part_cost(part:String)->int:
+	var base=int({"Двигатель":18000,"Коробка передач":14000,"Подвеска":6500,"Кузов":9000,"Электрика":4500}.get(part,8000))
+	return maxi(1000,roundi(base*clampf(float(selected.price)/150000.0,0.7,12.0)*float(100-int(selected.parts[part]))/50.0))
+func service_page():
+	new_screen()
+	var content=scrolling(root)
+	label(content,"Автосервис",34)
+	muted(content,selected.name)
+	var wallet=surface(content)
+	stat_line(wallet,"Баланс",money(cash))
+	stat_line(wallet,"Вложено",money(int(selected.cost)))
+	ensure_parts(selected)
+	for part in selected.parts:
+		var card=surface(content)
+		var value=int(selected.parts[part])
+		part_meter(card,part,value)
+		if value>=100:
+			muted(card,"Ремонт не требуется")
+			continue
+		var cost=part_cost(part)
+		stat_line(card,"Восстановление до 100%",money(cost))
+		var benefit=roundi(float(selected.price)*(100-value)/500.0)
+		stat_line(card,"Прирост оценки продажи",money(benefit))
+		if cash>=cost:
+			primary(card,"Выполнить ремонт",func(): repair_part(part,cost))
+		else: muted(card,"Недостаточно средств")
+	btn(root,"Вернуться в гараж",func(): detail_page(selected))
+func repair_part(part:String,cost:int):
+	if not garage.has(selected) or cash<cost or int(selected.parts[part])>=100: return
+	cash-=cost
+	selected.cost+=cost
+	selected.parts[part]=100
+	recalculate_condition(selected)
+	if tutorial==3: tutorial=4
+	message="Ремонт выполнен: "+part
+	save_game()
+	service_page()
