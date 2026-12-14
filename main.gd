@@ -76,6 +76,7 @@ func btn(p:Node,s:String,a:Callable):
 	var b=Button.new()
 	b.text=s
 	b.custom_minimum_size=Vector2(0,56)
+	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	b.add_theme_font_size_override("font_size",20)
 	p.add_child(b)
 	b.pressed.connect(func(): play_effect(); a.call())
@@ -86,19 +87,33 @@ func new_screen():
 	root=VBoxContainer.new()
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,16)
-	root.add_theme_constant_override("separation",12)
+	root.add_theme_constant_override("separation",8)
 	animate_page()
 func welcome():
 	new_screen()
-	label(root,"ОПЕРАЦИЯ ФЕРРАРИ",30)
-	label(root,"От 150 тысяч до суперкара",22)
+	var hero=label(root,"ОПЕРАЦИЯ\nФЕРРАРИ",40)
+	hero.modulate=Color("ff626b")
+	hero.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var tagline=label(root,"От 150 тысяч до суперкара",22)
+	tagline.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var space=Control.new()
+	space.custom_minimum_size.y=30
+	root.add_child(space)
 	var intro=label(root,"Ты несколько лет работал и накопил 150 000 рублей. Теперь пора открыть собственный автомобильный бизнес. Твоя цель — Ferrari 296 GTB за 45 миллионов.",22)
 	intro.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var name_input=LineEdit.new()
+	name_input.virtual_keyboard_enabled=true
+	name_input.add_theme_font_size_override("font_size",24)
 	name_input.placeholder_text="Твоё имя"
 	name_input.custom_minimum_size.y=56
 	root.add_child(name_input)
+	if OS.has_feature("web"):
+		btn(root,"Ввести имя",func():
+			var value=JavaScriptBridge.eval("window.prompt('Как тебя зовут?', '')",true)
+			if value is String: name_input.text=value)
 	var cities=OptionButton.new()
+	cities.custom_minimum_size.y=56
+	cities.add_theme_font_size_override("font_size",22)
 	for c in ["Омск","Москва","Санкт-Петербург","Новосибирск","Тюмень","Екатеринбург","Казань","Краснодар","Владивосток","Красноярск","Уфа","Самара"]:
 		cities.add_item(c)
 	root.add_child(cities)
@@ -130,10 +145,14 @@ func page(o:bool):
 		var msg=label(root,message,18)
 		msg.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var search=LineEdit.new()
+	search.custom_minimum_size.y=48
+	search.virtual_keyboard_enabled=true
 	search.placeholder_text="Поиск по марке и модели"
 	search.text=query
 	root.add_child(search)
 	var scroll=ScrollContainer.new()
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone=12
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	root.add_child(scroll)
 	var list=VBoxContainer.new()
@@ -161,7 +180,11 @@ func page(o:bool):
 		label(card,"%d км  |  %s"%[item.mileage,item.get("city",city)],18)
 		btn(card,"Подробнее",func(): detail_page(item))
 	search.text_submitted.connect(func(t): query=t; page(owned))
-	btn(root,"Найти",func(): query=search.text; page(owned))
+	if OS.has_feature("web"):
+		btn(root,"Поиск",func():
+			var value=JavaScriptBridge.eval("window.prompt('Марка или модель', '')",true)
+			if value is String: query=value; page(owned))
+	else: btn(root,"Найти",func(): query=search.text; page(owned))
 	var nav=HBoxContainer.new()
 	root.add_child(nav)
 	btn(nav,"Рынок",func(): query=""; page(false))
@@ -317,6 +340,8 @@ func plates_page():
 	label(root,"Госномера и МРЭО",28)
 	label(root,"Баланс: %d руб."%cash,24)
 	var scroll=ScrollContainer.new()
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone=12
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	root.add_child(scroll)
 	var list=VBoxContainer.new()
