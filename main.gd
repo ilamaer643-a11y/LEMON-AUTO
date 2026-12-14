@@ -208,7 +208,7 @@ func page(o:bool):
 	var filters=HBoxContainer.new()
 	content.add_child(filters)
 	btn(filters,"Поиск",func(): search_page())
-	if not owned: btn(filters,"Новый день",func(): day+=1; generate(); save_game(); page(false))
+	if not owned: btn(filters,"Новый день",func(): day+=1; advance_listings(); generate(); save_game(); page(false))
 	var items=garage if owned else market
 	if not owned:
 		var chips=HBoxContainer.new()
@@ -364,7 +364,7 @@ func select_car(item:Dictionary):
 		stat_line(deal,"Ожидаемый результат",money(sale_price()-int(item.cost)))
 		btn(deal,"Сервис и ремонт",service_page)
 		btn(deal,"Госномер и МРЭО",assign_plate_page)
-		primary(deal,"Продать за "+money(sale_price()),sell)
+		primary(deal,"Управлять объявлением" if item.has("listing") else "Выставить на продажу",listing_page)
 	else:
 		stat_line(deal,"Цена продавца",money(int(item.price)))
 		stat_line(deal,"Доставка (оценка)",money(delivery_cost(item)))
@@ -445,7 +445,9 @@ func repair():
 func sale_price()->int:
 	return int(selected.price*(0.65+float(selected.condition)/100.0))
 func sell():
-	var p=sale_price()
+	if not garage.has(selected) or not selected.has("listing"): return
+	var p=int(selected.listing.get("offer",0))
+	if p<=0: return
 	cash+=p
 	play_effect(990.0)
 	message="Продано. Прибыль: %d руб."%(p-selected.cost)
@@ -494,6 +496,7 @@ func complete_job(reward:int):
 	reward=int(reward*randf_range(0.7,1.3))
 	cash+=reward
 	day+=1
+	advance_listings()
 	jobs_done+=1
 	message="Заказ выполнен. Заработано %d руб."%reward
 	save_game()
@@ -741,3 +744,62 @@ func repair_part(part:String,cost:int):
 	message="Ремонт выполнен: "+part
 	save_game()
 	service_page()
+
+func listing_page():
+	new_screen()
+	var content=scrolling(root)
+	label(content,"Продажа автомобиля",32)
+	var card=surface(content)
+	vehicle_photo(card,selected,false)
+	label(card,selected.name,26)
+	stat_line(card,"Себестоимость",money(int(selected.cost)))
+	stat_line(card,"Оценка рынка",money(sale_price()))
+	if not selected.has("listing"):
+		var price=SpinBox.new()
+		price.min_value=1000
+		price.max_value=200000000
+		price.step=1000
+		price.value=sale_price()
+		price.custom_minimum_size.y=56
+		card.add_child(price)
+		muted(card,"Чем выше цена относительно рынка, тем дольше поиск покупателя.")
+		primary(card,"Опубликовать объявление",func():
+			selected["listing"]={"ask":int(price.value),"offer":0,"days":0}
+			save_game()
+			listing_page())
+	else:
+		var listing:Dictionary=selected.listing
+		stat_line(card,"Цена объявления",money(int(listing.ask)))
+		stat_line(card,"Дней в продаже",str(int(listing.days)))
+		if int(listing.offer)>0:
+			var buyer=surface(content,"263246")
+			muted(buyer,"СООБЩЕНИЕ ПОКУПАТЕЛЯ")
+			label(buyer,"Здравствуйте! Готов купить за "+money(int(listing.offer)),22)
+			stat_line(buyer,"Результат сделки",money(int(listing.offer)-int(selected.cost)))
+			primary(buyer,"Принять предложение",sell)
+			btn(buyer,"Отказаться",func():
+				listing.offer=0
+				save_game()
+				listing_page())
+		else:
+			muted(card,"Ожидаем покупателя")
+			primary(card,"Подождать один день",func():
+				day+=1
+				advance_listings()
+				save_game()
+				listing_page())
+		btn(card,"Снять объявление",func():
+			selected.erase("listing")
+			save_game()
+			listing_page())
+	btn(root,"Назад в гараж",func(): detail_page(selected))
+func advance_listings():
+	for car in garage:
+		if not car.has("listing"): continue
+		var listing:Dictionary=car.listing
+		listing.days=int(listing.days)+1
+		if int(listing.offer)>0: continue
+		var estimate=float(car.price)*(0.65+float(car.condition)/100.0)
+		var ratio=float(listing.ask)/maxf(1.0,estimate)
+		if randf()<clampf(0.65/ratio/ratio,0.08,0.95):
+			listing.offer=roundi(minf(float(listing.ask),estimate*randf_range(0.85,1.08))/1000.0)*1000
