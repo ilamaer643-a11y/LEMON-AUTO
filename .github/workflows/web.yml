@@ -50,6 +50,36 @@ jobs:
           /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path . --export-release Web build/index.html
           touch build/.nojekyll
           test -s build/index.html
+      - name: Install mobile browser test
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps webkit chromium
+      - name: Capture actual game screens
+        run: |
+          python3 -m http.server 8765 --directory build > /tmp/lemon-http.log 2>&1 &
+          mkdir -p screenshots
+          node <<'JS'
+          const {webkit,chromium,devices}=require('playwright');
+          (async()=>{
+            for(const [name,engine] of [['webkit',webkit],['chromium',chromium]]){
+              const browser=await engine.launch({headless:true});
+              const page=await browser.newPage({...devices['iPhone 13'],defaultBrowserType:undefined});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(String(e)));
+              page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+              await page.goto('http://127.0.0.1:8765/',{waitUntil:'networkidle',timeout:120000});
+              await page.waitForTimeout(12000);
+              await page.screenshot({path:'screenshots/'+name+'-startup.png'});
+              require('fs').writeFileSync('screenshots/'+name+'-errors.txt',errors.join('\n'));
+              await browser.close();
+            }
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-screen-review
+          path: screenshots
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build
