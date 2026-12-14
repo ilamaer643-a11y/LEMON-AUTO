@@ -27,6 +27,7 @@ var reputation:int=0
 var jobs_done:int=0
 var tutorial:int=0
 func _ready():
+	get_tree().node_added.connect(configure_scroll_child)
 	theme=build_theme()
 	RenderingServer.set_default_clear_color(Color("0c1017"))
 	var cf=FileAccess.open("res://data/car_catalog.json",FileAccess.READ)
@@ -710,12 +711,14 @@ func vehicle_photo(parent:Node,item:Dictionary,full:bool):
 		notice.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		return
 	var image=TextureRect.new()
+	image.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	image.custom_minimum_size.y=270 if full else 205
 	image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	parent.add_child(image)
 	var position=[0]
 	var credit=Label.new()
+	credit.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	credit.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	credit.add_theme_font_size_override("font_size",12)
 	parent.add_child(credit)
@@ -1012,3 +1015,12 @@ func career_hub():
 		stat_line(card,"Выручка",money(int(deal.revenue)))
 		stat_line(card,"Результат",money(int(deal.revenue)-int(deal.cost)))
 	btn(root,"На авторынок",func(): page(false))
+
+func configure_scroll_child(node:Node):
+	if node is Container and not node is ScrollContainer:
+		node.mouse_filter=Control.MOUSE_FILTER_PASS
+	elif node is TextureRect or node is Label or node is ProgressBar:
+		node.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	elif node is Button and not node is OptionButton:
+		node.mouse_filter=Control.MOUSE_FILTER_PASS
+		node.action_mode=BaseButton.ACTION_MODE_BUTTON_RELEASE
