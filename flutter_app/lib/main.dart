@@ -13,7 +13,7 @@ class Game extends StatefulWidget {
 class _GameState extends State<Game> {
  final rng=Random();
  Map<String,dynamic> photos={};
- List<dynamic> pictures(Map<String,dynamic> c){final name=c['name'].toString().toLowerCase().replaceAll('лада','lada');return photos.entries.where((e)=>e.key.toLowerCase()==name).expand((e)=>e.value as List).toList();}
+ List<dynamic> pictures(Map<String,dynamic> c){String norm(String v)=>v.toLowerCase().replaceAll('лада','lada').replaceAll('mercedes-benz','mercedes').replaceAll(RegExp(r'[^a-zа-я0-9]'),'');final name=norm(c['name'].toString());return photos.entries.where((e)=>norm(e.key)==name).expand((e)=>e.value as List).toList();}
  Widget photo(Map<String,dynamic> c,{int index=0}){final list=pictures(c);if(list.isEmpty)return const Center(child:Icon(Icons.directions_car_filled,size:78,color:Colors.white54));final item=list[index];return Image.asset('assets/photos/'+item['path'].toString().split('/').last,fit:BoxFit.cover,width:double.infinity,errorBuilder:(_,__,___)=>const Center(child:Icon(Icons.broken_image)));}
  Widget gallery(Map<String,dynamic> c){final list=pictures(c);return Column(children:[SizedBox(height:220,child:list.isEmpty?photo(c):PageView.builder(itemCount:list.length,itemBuilder:(_,i)=>photo(c,index:i))),if(list.isNotEmpty)ExpansionTile(title:Text('Фотографии: ${list.length} • авторство'),children:list.map((p)=>ListTile(title:Text(p['author']??''),subtitle:Text('${p['license']}\n${p['source']}\n${p['license_url']}\n${p['changes']}'))).toList())]);}
  int cash=150000, minutes=540, tab=0, serial=0, lastJob=-2;
