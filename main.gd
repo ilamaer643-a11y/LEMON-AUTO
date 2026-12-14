@@ -22,6 +22,13 @@ var cities_list=["Омск","Москва","Новосибирск","Тюмен�
 var road_estimates=[[0,2700,650,630,950],[2700,0,3350,2100,1800],[650,3350,0,1280,1600],[630,2100,1280,0,330],[950,1800,1600,330,0]]
 var day:int=1
 var hour:int=9
+var minute:int=0
+var clock_fraction:float=0.0
+var time_speed:int=1
+var clock_label:Label
+var active_job:Dictionary={}
+var job_day:int=0
+var first_year_win:bool=false
 var deals:Array=[]
 var reputation:int=0
 var jobs_done:int=0
@@ -59,7 +66,7 @@ func generate():
 		market.append({"name":model_name,"city":city if i<4 else cities_list.pick_random(),"price":int(base_price*randf_range(0.72,1.45)),"condition":randi_range(35,85),"mileage":randi_range(120000,280000),"inspected":false,"cost":0,"color":randf()})
 func save_game():
 	var f=FileAccess.open("user://lemon.tmp",FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"cash":cash,"market":market,"garage":garage,"player_name":player_name,"city":city,"day":day,"hour":hour,"deals":deals,"reputation":reputation,"jobs_done":jobs_done,"tutorial":tutorial,"plates":plates,"ferrari_bought":ferrari_bought}))
+	if f: f.store_string(JSON.stringify({"cash":cash,"market":market,"garage":garage,"player_name":player_name,"city":city,"day":day,"hour":hour,"minute":minute,"active_job":active_job,"job_day":job_day,"first_year_win":first_year_win,"deals":deals,"reputation":reputation,"jobs_done":jobs_done,"tutorial":tutorial,"plates":plates,"ferrari_bought":ferrari_bought}))
 	if f:
 		f.close()
 		var dir=DirAccess.open("user://")
@@ -77,6 +84,10 @@ func load_game():
 			city=d.get("city","")
 			day=int(d.get("day",1))
 			hour=int(d.get("hour",9))
+			minute=int(d.get("minute",0))
+			active_job=d.get("active_job",{})
+			job_day=int(d.get("job_day",0))
+			first_year_win=d.get("first_year_win",false)
 			deals=d.get("deals",[])
 			reputation=int(d.get("reputation",0))
 			jobs_done=int(d.get("jobs_done",0))
@@ -158,7 +169,7 @@ func new_screen():
 func scrolling(parent:Node)->VBoxContainer:
 	var scroll=ScrollContainer.new()
 	scroll.mouse_filter=Control.MOUSE_FILTER_STOP
-	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO
+	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	scroll.follow_focus=false
 	scroll.clip_contents=true
 	scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -219,7 +230,7 @@ func page(o:bool):
 	var heading=VBoxContainer.new()
 	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	top.add_child(heading)
-	muted(heading,city+"  /  День %d • %02d:00"%[day,hour])
+	clock_label=label(heading,calendar_text(),16)
 	var balance_label=label(heading,money(cash),30)
 	balance_label.autowrap_mode=TextServer.AUTOWRAP_OFF
 	var profile=Button.new()
@@ -569,22 +580,25 @@ func jobs_page():
 	var work=scrolling(root)
 	label(work,"Подработки",32)
 	label(work,"Баланс: %d руб."%cash,26)
-	var hint=label(work,"Даже без денег можно заработать на следующую сделку. Заказ занимает один игровой день.",20)
+	var hint=label(work,"Даже без денег можно заработать на следующую сделку. Заказы ограничены, выполнение занимает несколько часов.",20)
 	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	if not active_job.is_empty():
+		label(work,"Заказ выполняется. Осталось %d мин."%maxi(0,int(active_job.end)-absolute_minute()),22)
+		btn(work,"Ускорить до завершения",func(): advance_minutes(maxi(0,int(active_job.get("end",absolute_minute()))-absolute_minute())); jobs_page())
+	elif job_day==day:
+		label(work,"Сегодня новых заказов нет.",22)
 	job_card(work,"Подбор автомобиля","Найти подходящий автомобиль для клиента.",5000)
 	job_card(work,"Перегон автомобиля","Доставить машину заказчику.",3500)
 	job_card(work,"Предпродажная подготовка","Подготовить автомобиль к показу.",2000)
 	btn(root,"Назад",func(): page(false))
 func complete_job(reward:int):
-	reward=int(reward*randf_range(0.7,1.3))
-	cash+=reward
-	day+=1
-	advance_listings()
-	jobs_done+=1
-	message="Заказ выполнен. Заработано %d руб."%reward
+	if not active_job.is_empty() or job_day==day:
+		return
+	var duration:int=180 if reward==2000 else (480 if reward==3500 else 720)
+	active_job={"reward":reward,"end":absolute_minute()+duration}
+	job_day=day
 	save_game()
-	play_effect(990.0)
-	page(false)
+	jobs_page()
 
 func delivery_cost(item:Dictionary)->int:
 	var origin=str(item.get("city",city))
@@ -600,7 +614,7 @@ func plates_page():
 	label(root,"Баланс: %d руб."%cash,24)
 	var scroll=ScrollContainer.new()
 	scroll.mouse_filter=Control.MOUSE_FILTER_STOP
-	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO
+	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	scroll.follow_focus=false
 	scroll.clip_contents=true
 	scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -694,6 +708,7 @@ func purchase_ferrari():
 	if ferrari_bought or cash<45000000: return
 	cash-=45000000
 	ferrari_bought=true
+	first_year_win=day<=365
 	garage.append({"name":"Ferrari 296 GTB","price":45000000,"condition":100,"mileage":0,"inspected":true,"cost":45000000,"city":city})
 	message="Тачка невозврата! Кампания завершена. Свободная игра."
 	save_game()
@@ -767,12 +782,13 @@ func build_theme()->Theme:
 
 func job_card(parent:Node,heading:String,description:String,reward:int):
 	var card=surface(parent,"352b20")
-	muted(card,"ЗАКАЗ • 1 ИГРОВОЙ ДЕНЬ")
+	muted(card,"ЗАКАЗ • %d Ч."%(3 if reward==2000 else (8 if reward==3500 else 12)))
 	label(card,heading,25)
 	muted(card,description,19)
 	var pay=label(card,money(reward),28)
 	pay.modulate=Color("83e6b1")
-	btn(card,"Принять заказ",func(): complete_job(reward))
+	var accept=btn(card,"Принять заказ",func(): complete_job(reward))
+	accept.disabled=not active_job.is_empty() or job_day==day
 
 func estimated_market_base(brand:String)->int:
 	# Gameplay balancing estimates, not real market quotations.
@@ -982,11 +998,7 @@ func search_catalog():
 	page(false)
 
 func advance_time(hours:int):
-	hour+=hours
-	while hour>=24:
-		hour-=24
-		day+=1
-		advance_listings()
+	advance_minutes(hours*60)
 
 func market_value(car:Dictionary)->int:
 	var reference=float(car.get("reference_price",car.price))
@@ -1024,3 +1036,44 @@ func configure_scroll_child(node:Node):
 	elif node is Button and not node is OptionButton:
 		node.mouse_filter=Control.MOUSE_FILTER_PASS
 		node.action_mode=BaseButton.ACTION_MODE_BUTTON_RELEASE
+
+func absolute_minute()->int:
+	return (day-1)*1440+hour*60+minute
+
+func calendar_text()->String:
+	var months=["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"]
+	var lengths=[31,28,31,30,31,30,31,31,30,31,30,31]
+	var d:int=(day-1)%365
+	var m:int=0
+	while d>=lengths[m]:
+		d-=lengths[m]
+		m+=1
+	return "%d %s • %02d:%02d | %d д. до цели"%[d+1,months[m],hour,minute,maxi(0,366-day)]
+
+func _process(delta:float):
+	if city.is_empty(): return
+	clock_fraction+=delta*time_speed
+	if clock_fraction>=1.0:
+		var elapsed:int=int(clock_fraction)
+		clock_fraction-=elapsed
+		advance_minutes(elapsed)
+	if is_instance_valid(clock_label):
+		clock_label.text=calendar_text()
+
+func advance_minutes(amount:int):
+	var previous_day:int=day
+	var total:int=absolute_minute()+maxi(0,amount)
+	day=total/1440+1
+	hour=(total%1440)/60
+	minute=total%60
+	for i in range(previous_day,day):
+		advance_listings()
+	if not active_job.is_empty() and total>=int(active_job.end):
+		var reward:int=int(active_job.reward)
+		active_job={}
+		cash+=reward
+		jobs_done+=1
+		message="Заказ завершён: "+money(reward)
+		save_game()
+	if previous_day!=day or minute%15==0:
+		save_game()
