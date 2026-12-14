@@ -271,24 +271,67 @@ func select_car(item:Dictionary):
 		child.queue_free()
 	var details=surface(info)
 	vehicle_photo(details,item,true)
+	muted(details,"МОЙ АВТОМОБИЛЬ" if owned else "ОБЪЯВЛЕНИЕ • ЧАСТНОЕ ЛИЦО")
 	label(details,item.name,30)
-	muted(details,"ИНФОРМАЦИЯ ОБ АВТОМОБИЛЕ")
 	var price_title=label(details,money(int(item.price)),38)
 	price_title.modulate=Color("83e6b1")
+	muted(details,"%s  •  %s км"%[item.get("city",city),str(int(item.mileage))])
 	if not message.is_empty(): muted(details,message)
-	muted(details,"Пробег: %d км"%item.mileage)
-	label(details,"Состояние: %d%%"%item.condition if item.inspected or owned else "Требуется диагностика")
-	var a=VBoxContainer.new()
-	info.add_child(a)
-	if owned:
-		btn(a,"Ремонт 8 000 руб.",repair)
-		btn(a,"МРЭО: присвоить номер",func(): assign_plate_page())
-		btn(a,"Продать %d руб."%sale_price(),sell)
+	var diagnostic=surface(info)
+	label(diagnostic,"Техническое состояние",25)
+	if item.inspected or owned:
+		var condition=int(item.condition)
+		var bar=ProgressBar.new()
+		bar.max_value=100
+		bar.value=condition
+		bar.custom_minimum_size.y=22
+		diagnostic.add_child(bar)
+		muted(diagnostic,"Общая оценка: %d из 100"%condition)
+		muted(diagnostic,"Требуется ремонт" if condition<60 else ("Есть следы эксплуатации" if condition<85 else "Хорошее состояние"))
 	else:
-		btn(a,"Диагностика 500 руб.",inspect_car)
-		btn(a,"Торг",haggle)
-		label(a,"Доставка: %d руб. (оценка)"%delivery_cost(selected),18)
-		primary(a,"Купить с доставкой",buy)
+		muted(diagnostic,"Состояние неизвестно. Проверь автомобиль перед покупкой.")
+		btn(diagnostic,"Провести диагностику • 500 руб.",inspect_car)
+	var deal=surface(info)
+	label(deal,"Экономика сделки",25)
+	if owned:
+		stat_line(deal,"Вложено",money(int(item.cost)))
+		stat_line(deal,"Оценка продажи",money(sale_price()))
+		stat_line(deal,"Ожидаемый результат",money(sale_price()-int(item.cost)))
+		btn(deal,"Ремонт • 8 000 руб.",repair)
+		btn(deal,"Госномер и МРЭО",assign_plate_page)
+		primary(deal,"Продать за "+money(sale_price()),sell)
+	else:
+		stat_line(deal,"Цена продавца",money(int(item.price)))
+		stat_line(deal,"Доставка (оценка)",money(delivery_cost(item)))
+		stat_line(deal,"Остаток после покупки",money(cash-int(item.price)-delivery_cost(item)))
+		btn(deal,"Переговоры с продавцом",negotiation_page)
+		primary(deal,"Купить • "+money(int(item.price)+delivery_cost(item)),buy)
+func stat_line(parent:Node,key:String,value:String):
+	var line=HBoxContainer.new()
+	parent.add_child(line)
+	var k=muted(line,key,17)
+	k.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var v=label(line,value,19)
+	v.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+func negotiation_page():
+	new_screen()
+	btn(root,"Назад к автомобилю",func(): detail_page(selected))
+	var chat=scrolling(root)
+	label(chat,"Переписка с продавцом",28)
+	muted(chat,selected.name)
+	var seller=surface(chat)
+	muted(seller,"ПРОДАВЕЦ")
+	label(seller,"Здравствуйте! Автомобиль ещё в продаже.",21)
+	var price=surface(chat)
+	muted(price,"ЦЕНА")
+	label(price,money(int(selected.price)),30)
+	if selected.get("negotiated",false):
+		muted(chat,"Переговоры по этому объявлению завершены.")
+	else:
+		var offer=surface(chat,"263246")
+		muted(offer,"ВАШЕ ПРЕДЛОЖЕНИЕ")
+		label(offer,"Готов забрать за "+money(int(selected.price*0.92)),22)
+		primary(root,"Отправить предложение",haggle)
 func refresh(s:String):
 	message=s
 	var item=selected
@@ -372,13 +415,14 @@ func animate_page():
 
 func jobs_page():
 	new_screen()
-	label(root,"Подработки",32)
-	label(root,"Баланс: %d руб."%cash,26)
-	var hint=label(root,"Даже без денег можно заработать на следующую сделку. Заказ занимает один игровой день.",20)
+	var work=scrolling(root)
+	label(work,"Подработки",32)
+	label(work,"Баланс: %d руб."%cash,26)
+	var hint=label(work,"Даже без денег можно заработать на следующую сделку. Заказ занимает один игровой день.",20)
 	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	btn(root,"Подбор автомобиля · 5 000 руб.",func(): complete_job(5000))
-	btn(root,"Перегон автомобиля · 3 500 руб.",func(): complete_job(3500))
-	btn(root,"Предпродажная подготовка · 2 000 руб.",func(): complete_job(2000))
+	job_card(work,"Подбор автомобиля","Найти подходящий автомобиль для клиента.",5000)
+	job_card(work,"Перегон автомобиля","Доставить машину заказчику.",3500)
+	job_card(work,"Предпродажная подготовка","Подготовить автомобиль к показу.",2000)
 	btn(root,"Назад",func(): page(false))
 func complete_job(reward:int):
 	reward=int(reward*randf_range(0.7,1.3))
@@ -534,3 +578,12 @@ func build_theme()->Theme:
 	th.set_constant("separation","HBoxContainer",8)
 	th.set_constant("separation","VBoxContainer",10)
 	return th
+
+func job_card(parent:Node,heading:String,description:String,reward:int):
+	var card=surface(parent)
+	muted(card,"ЗАКАЗ • 1 ИГРОВОЙ ДЕНЬ")
+	label(card,heading,25)
+	muted(card,description,19)
+	var pay=label(card,money(reward),28)
+	pay.modulate=Color("83e6b1")
+	btn(card,"Принять заказ",func(): complete_job(reward))
