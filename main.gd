@@ -5,6 +5,7 @@ var garage:Array=[]
 var selected:Dictionary={}
 var owned=false
 var root:VBoxContainer
+var screen_accent=Color("f45b69")
 var info:VBoxContainer
 var message=""
 var player_name=""
@@ -95,9 +96,9 @@ func surface(parent:Node, shade:String="171e29")->VBoxContainer:
 	var panel=PanelContainer.new()
 	parent.add_child(panel)
 	var style=StyleBoxFlat.new()
-	style.bg_color=Color(shade)
+	style.bg_color=Color(shade).lerp(screen_accent,0.065)
 	style.set_border_width_all(1)
-	style.border_color=Color("343d4b")
+	style.border_color=Color("343d4b").lerp(screen_accent,0.28)
 	style.set_corner_radius_all(18)
 	style.content_margin_left=16
 	style.content_margin_right=16
@@ -117,8 +118,10 @@ func primary(parent:Node, words:String, action:Callable):
 	btn(parent,words,action)
 	var button=parent.get_child(parent.get_child_count()-1)
 	var style=StyleBoxFlat.new()
-	style.bg_color=Color("d83b4f")
+	style.bg_color=screen_accent.darkened(0.30)
 	style.set_corner_radius_all(12)
+	style.set_border_width_all(1)
+	style.border_color=screen_accent
 	button.add_theme_stylebox_override("normal",style)
 func money(amount:int)->String:
 	var digits=str(absi(amount))
@@ -128,6 +131,7 @@ func money(amount:int)->String:
 		result+=digits[i]
 	return ("-" if amount<0 else "")+result+" руб."
 func new_screen():
+	queue_redraw()
 	if is_instance_valid(root):
 		remove_child(root)
 		root.queue_free()
@@ -152,10 +156,11 @@ func scrolling(parent:Node)->VBoxContainer:
 	scroll.add_child(content)
 	return content
 func welcome():
+	screen_accent=Color("f45b69")
 	new_screen()
 	var content=scrolling(root)
 	muted(content,"КАРЬЕРА  /  НОВАЯ ИГРА")
-	var hero=surface(content,"2b2029")
+	var hero=surface(content,"40232c")
 	var headline=label(hero,"ОПЕРАЦИЯ\nФЕРРАРИ",40)
 	headline.modulate=Color("ff6875")
 	muted(hero,"От первой сделки до суперкара",20)
@@ -189,6 +194,7 @@ func welcome():
 		message="Миша: сначала диагностика, потом торг."
 		page(false))
 func page(o:bool):
+	screen_accent=Color("4fc8a1") if o else Color("f45b69")
 	owned=o
 	new_screen()
 	var top=HBoxContainer.new()
@@ -200,7 +206,7 @@ func page(o:bool):
 	label(heading,money(cash),32)
 	btn(top,"Профиль",business_page)
 	var content=scrolling(root)
-	var goal=surface(content)
+	var goal=surface(content,"30232d")
 	muted(goal,"ЦЕЛЬ КАРЬЕРЫ  /  FERRARI 296 GTB")
 	var progress=ProgressBar.new()
 	progress.max_value=45000000
@@ -264,6 +270,7 @@ func page(o:bool):
 		btn(nav,"Гараж",func(): query=""; page(true))
 	btn(nav,"Бизнес",business_page)
 func business_page():
+	screen_accent=Color("66a8ff")
 	new_screen()
 	var content=scrolling(root)
 	muted(content,"ЛИЧНЫЙ КАБИНЕТ  /  ДЕНЬ %d"%day)
@@ -301,6 +308,7 @@ func business_tile(parent:Node,num:String,heading:String,description:String,acti
 	muted(tile,description,17)
 	btn(tile,"Открыть",action)
 func mentor_page():
+	screen_accent=Color("66a8ff")
 	new_screen()
 	var content=scrolling(root)
 	label(content,"Миша",34)
@@ -348,7 +356,7 @@ func select_car(item:Dictionary):
 	price_title.modulate=Color("83e6b1")
 	muted(details,"%s  •  %s км"%[item.get("city",city),str(int(item.mileage))])
 	if not message.is_empty(): muted(details,message)
-	var diagnostic=surface(info)
+	var diagnostic=surface(info,"202e39")
 	label(diagnostic,"Техническое состояние",25)
 	if item.inspected or owned:
 		ensure_parts(item)
@@ -365,7 +373,7 @@ func select_car(item:Dictionary):
 	else:
 		muted(diagnostic,"Состояние неизвестно. Проверь автомобиль перед покупкой.")
 		btn(diagnostic,"Провести диагностику • 500 руб.",inspect_car)
-	var deal=surface(info)
+	var deal=surface(info,"20362f")
 	label(deal,"Экономика сделки",25)
 	if owned:
 		stat_line(deal,"Вложено",money(int(item.cost)))
@@ -388,6 +396,7 @@ func stat_line(parent:Node,key:String,value:String):
 	var v=label(line,value,19)
 	v.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 func negotiation_page():
+	screen_accent=Color("66a8ff")
 	new_screen()
 	btn(root,"Назад к автомобилю",func(): detail_page(selected))
 	var chat=scrolling(root)
@@ -499,6 +508,7 @@ func animate_page():
 	create_tween().tween_property(root,"modulate:a",1.0,0.18)
 
 func jobs_page():
+	screen_accent=Color("f5b85b")
 	new_screen()
 	var work=scrolling(root)
 	label(work,"Подработки",32)
@@ -528,6 +538,7 @@ func delivery_cost(item:Dictionary)->int:
 	if a<0 or b<0: return 15000
 	return int(road_estimates[a][b]*12+1500)
 func plates_page():
+	screen_accent=Color("a993f5")
 	new_screen()
 	label(root,"Госномера и МРЭО",28)
 	label(root,"Баланс: %d руб."%cash,24)
@@ -593,6 +604,7 @@ func assign_plate(plate:Dictionary):
 	save_game()
 	detail_page(selected)
 func ferrari_page():
+	screen_accent=Color("f45b69")
 	new_screen()
 	var content=scrolling(root)
 	muted(content,"ГЛАВА 01  /  ГЛАВНАЯ ЦЕЛЬ")
@@ -691,7 +703,7 @@ func build_theme()->Theme:
 	return th
 
 func job_card(parent:Node,heading:String,description:String,reward:int):
-	var card=surface(parent)
+	var card=surface(parent,"352b20")
 	muted(card,"ЗАКАЗ • 1 ИГРОВОЙ ДЕНЬ")
 	label(card,heading,25)
 	muted(card,description,19)
@@ -736,6 +748,7 @@ func part_cost(part:String)->int:
 	var base=int({"Двигатель":18000,"Коробка передач":14000,"Подвеска":6500,"Кузов":9000,"Электрика":4500}.get(part,8000))
 	return maxi(1000,roundi(base*clampf(float(selected.price)/150000.0,0.7,12.0)*float(100-int(selected.parts[part]))/50.0))
 func service_page():
+	screen_accent=Color("f5b85b")
 	new_screen()
 	var content=scrolling(root)
 	label(content,"Автосервис",34)
@@ -771,6 +784,7 @@ func repair_part(part:String,cost:int):
 	service_page()
 
 func listing_page():
+	screen_accent=Color("4fc8a1")
 	new_screen()
 	var content=scrolling(root)
 	label(content,"Продажа автомобиля",32)
@@ -867,3 +881,16 @@ func plate_preview(parent:Node,number:String):
 		stripe.color=Color(shade)
 		stripe.custom_minimum_size=Vector2(24,5)
 		flag.add_child(stripe)
+
+func _draw():
+	var bounds=get_rect().size
+	draw_rect(Rect2(Vector2.ZERO,bounds),Color("0c1017"))
+	for i in range(48):
+		var t=float(i)/48.0
+		var tint=screen_accent
+		tint.a=0.16*pow(1.0-t,2.0)
+		draw_rect(Rect2(0,t*bounds.y*0.65,bounds.x,bounds.y*0.65/48.0+1),tint)
+	for i in range(9):
+		var x=float(i)*80.0
+		draw_line(Vector2(x,0),Vector2(x-180,230),Color(1,1,1,0.025),1.0,true)
+	draw_rect(Rect2(0,0,bounds.x,4),screen_accent)
