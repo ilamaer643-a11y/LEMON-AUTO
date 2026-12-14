@@ -1,12 +1,6 @@
 name: LEMON AUTO Web
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-  workflow_run:
-    workflows: ['Collect car photos']
-    types: [completed]
-    branches: [main]
 permissions:
   contents: read
   actions: read
