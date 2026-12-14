@@ -14,14 +14,14 @@ catalog.append({"brand":"Ferrari","model":"296 GTB"})
 for car in catalog:
     name=car["brand"]+" "+car["model"]
     records=index.setdefault(name,[])
-    if len(records)>=5: continue
+    if len(records)>=15: continue
     search=name if car["brand"]!="LADA" else "Lada "+car["model"]
     try:
-        response=session.get("https://commons.wikimedia.org/w/api.php",params={"action":"query","format":"json","generator":"search","gsrsearch":'"'+search+'" filetype:bitmap',"gsrnamespace":6,"gsrlimit":15,"prop":"imageinfo","iiprop":"url|extmetadata|mime|sha1","iiurlwidth":800,"iiextmetadatafilter":"LicenseShortName|LicenseUrl|Artist|Attribution|Restrictions"},timeout=40)
+        response=session.get("https://commons.wikimedia.org/w/api.php",params={"action":"query","format":"json","generator":"search","gsrsearch":'"'+search+'" filetype:bitmap',"gsrnamespace":6,"gsrlimit":50,"prop":"imageinfo","iiprop":"url|extmetadata|mime|sha1","iiurlwidth":800,"iiextmetadatafilter":"LicenseShortName|LicenseUrl|Artist|Attribution|Restrictions"},timeout=40)
         response.raise_for_status()
         pages=response.json().get("query",{}).get("pages",{})
         for page in sorted(pages.values(),key=lambda x:x.get("index",999)):
-            if len(records)>=5: break
+            if len(records)>=15: break
             info=page["imageinfo"][0]
             meta=info.get("extmetadata",{})
             def field(k): return html.unescape(re.sub("<[^>]+>","",meta.get(k,{}).get("value",""))).strip()
