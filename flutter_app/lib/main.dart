@@ -29,7 +29,7 @@ class _GameState extends State<Game> with WidgetsBindingObserver {
  int get activeRepairs=>tasks.where((t)=>t['kind']=='repair').length;
  final partNames=['Двигатель','КПП','Подвеска','Кузов','Салон'];
  Map<String,dynamic> parts(Map<String,dynamic> c)=>Map<String,dynamic>.from(c['parts']??{for(final name in partNames)name:c['condition']});
- int repairCost(Map<String,dynamic> c,String name)=>max(500,((c['value'] as int)*(100-(parts(c)[name] as int))/100*(name=='Двигатель'?.22:name=='КПП'?.16:.09)).round());
+ int repairCost(Map<String,dynamic> c,String name)=>max(500,((c['value'] as int)*(100-(parts(c)[name] as int))/100*(name=='Двигатель' ? 0.22 : name=='КПП' ? 0.16 : 0.09)).round());
  int lastRefresh=-180;
  List<Map<String,dynamic>> market=[], garage=[], ledger=[], tasks=[];
  Timer? timer;
