@@ -203,29 +203,34 @@ func page(o:bool):
 	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	top.add_child(heading)
 	muted(heading,city+"  /  День %d"%day)
-	label(heading,money(cash),32)
-	btn(top,"Профиль",business_page)
+	var balance_label=label(heading,money(cash),30)
+	balance_label.autowrap_mode=TextServer.AUTOWRAP_OFF
+	var profile=Button.new()
+	profile.text="Профиль"
+	profile.custom_minimum_size=Vector2(100,48)
+	top.add_child(profile)
+	profile.pressed.connect(business_page)
 	var content=scrolling(root)
-	var goal=surface(content,"30232d")
-	muted(goal,"ЦЕЛЬ КАРЬЕРЫ  /  FERRARI 296 GTB")
-	var progress=ProgressBar.new()
-	progress.max_value=45000000
-	progress.value=cash
-	progress.show_percentage=false
-	progress.custom_minimum_size.y=8
-	goal.add_child(progress)
-	muted(goal,"%.2f%% от 45 млн руб."%(float(cash)/450000.0))
-	if tutorial<5 or not message.is_empty():
-		var mentor=surface(content,"29303a")
-		label(mentor,"Миша • наставник",19)
-		muted(mentor,message if not message.is_empty() else ["Открой объявление и проверь машину.","Попробуй договориться о цене.","Купи машину, оставив резерв.","Оцени расходы на ремонт.","Продай машину и посчитай прибыль."][tutorial],19)
-	label(content,"Мой гараж" if owned else "Авторынок",30)
+	var dashboard=surface(content,"243142")
+	var headline=HBoxContainer.new()
+	dashboard.add_child(headline)
+	var greeting=label(headline,"Мой гараж" if owned else "Авторынок",30)
+	greeting.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var inbox=Button.new()
+	inbox.text="Миша"
+	inbox.custom_minimum_size=Vector2(90,48)
+	headline.add_child(inbox)
+	inbox.pressed.connect(mentor_page)
+	muted(dashboard,"%d автомобилей в гараже  •  %d объявлений"%[garage.size(),market.size()],17)
+	if not message.is_empty():
+		muted(dashboard,message,17)
+		message=""
 	if not query.is_empty():
 		btn(content,"Поиск: "+query+"  ×",func(): query=""; page(owned))
 	var filters=HBoxContainer.new()
 	content.add_child(filters)
 	btn(filters,"Поиск",func(): search_page())
-	if not owned: btn(filters,"Новый день",func(): day+=1; advance_listings(); generate(); save_game(); page(false))
+	if not owned: btn(filters,"Обновить рынок",func(): generate(); save_game(); page(false))
 	var items=garage if owned else market
 	if not owned:
 		var chips=HBoxContainer.new()
@@ -238,7 +243,7 @@ func page(o:bool):
 		if not owned and favorites_only and not item.get("favorite",false): continue
 		if not query.is_empty() and not str(item.name).to_lower().contains(query.to_lower()): continue
 		count+=1
-		var card=surface(content)
+		var card=surface(content,"233039" if owned else "242b38")
 		vehicle_photo(card,item,false)
 		muted(card,"В ГАРАЖЕ" if owned else "ЧАСТНОЕ ОБЪЯВЛЕНИЕ")
 		var name_label=label(card,item.name,25)
@@ -277,6 +282,7 @@ func page(o:bool):
 		primary(nav,"Рынок",func(): query=""; page(false))
 		btn(nav,"Гараж",func(): query=""; page(true))
 	btn(nav,"Бизнес",business_page)
+	btn(nav,"Карьера",ferrari_page)
 func business_page():
 	screen_accent=Color("66a8ff")
 	new_screen()
