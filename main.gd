@@ -112,6 +112,7 @@ func btn(p:Node,s:String,a:Callable):
 	b.add_theme_font_size_override("font_size",20)
 	p.add_child(b)
 	b.pressed.connect(func(): play_effect(); a.call())
+	return b
 func surface(parent:Node, shade:String="171e29")->VBoxContainer:
 	var panel=PanelContainer.new()
 	panel.mouse_filter=Control.MOUSE_FILTER_PASS
@@ -541,31 +542,28 @@ var sound_cache:Dictionary={}
 func play_effect(freq:float=660.0):
 	if not is_instance_valid(sound_player):
 		sound_player=AudioStreamPlayer.new()
-		sound_player.volume_db=-12.0
+		sound_player.volume_db=-10.0
 		add_child(sound_player)
-	var kind=0 if freq==660.0 else (1 if freq<660.0 else 2)
-	if not sound_cache.has(kind):
+	if not sound_cache.has(0):
 		var wav=AudioStreamWAV.new()
 		wav.format=AudioStreamWAV.FORMAT_16_BITS
 		wav.mix_rate=44100
-		var count=1323 if kind==0 else 3528
 		var bytes=PackedByteArray()
-		bytes.resize(count*2)
+		bytes.resize(1320)
 		var rng=RandomNumberGenerator.new()
-		rng.seed=1234+kind
-		var filtered=0.0
-		for i in range(count):
-			var t=float(i)/44100.0
-			filtered=filtered*0.78+rng.randf_range(-1.0,1.0)*0.22
-			var attack=minf(1.0,t/0.0015)
-			var envelope=attack*exp(-t*(180.0 if kind==0 else 65.0))
-			var body=sin(TAU*(190.0 if kind==0 else 145.0)*t)*0.25
-			var sample=(filtered*0.75+body)*envelope*9500.0
+		rng.seed=451
+		var previous:float=0.0
+		for i in range(660):
+			var t:float=float(i)/44100.0
+			var noise:float=rng.randf_range(-1.0,1.0)
+			var sample:float=(noise-previous*0.65)*exp(-t*420.0)*10000.0
+			previous=noise
 			bytes.encode_s16(i*2,int(sample))
 		wav.data=bytes
-		sound_cache[kind]=wav
-	sound_player.stream=sound_cache[kind]
+		sound_cache[0]=wav
+	sound_player.stream=sound_cache[0]
 	sound_player.play()
+
 func mentor_speak(words:String):
 	var voices=DisplayServer.tts_get_voices_for_language("ru")
 	if not voices.is_empty():
@@ -638,7 +636,15 @@ func plates_page():
 		var saved_card=surface(list)
 		muted(saved_card,"НА СОХРАНЕНИИ")
 		plate_preview(saved_card,str(plate.number))
-		btn(saved_card,"Продать за "+money(int(plate.price*0.85)),func(): sell_plate(plate))
+		var cost:int=int(plate.price)+int(plate.get("fees",0))
+		var offer:int=int(plate.get("market_offer",int(plate.price*0.85)))
+		stat_line(saved_card,"Приобретение",money(int(plate.price)))
+		stat_line(saved_card,"Расходы",money(int(plate.get("fees",0))))
+		stat_line(saved_card,"Себестоимость",money(cost))
+		stat_line(saved_card,"Предложение",money(offer))
+		stat_line(saved_card,"Прибыль / убыток",money(offer-cost))
+		var sale_button=btn(saved_card,"Продать за "+money(offer),func(): sell_plate(plate))
+		sale_button.disabled=absolute_minute()<int(plate.get("available_at",0))
 	btn(root,"Назад",func(): page(false))
 func purchase_plate():
 	if cash<plate_offer.price: return
@@ -647,13 +653,17 @@ func purchase_plate():
 	for item in garage:
 		if item.get("plate","")==plate_offer.number: return
 	cash-=int(plate_offer.price)
-	plates.append(plate_offer.duplicate())
+	var purchased:Dictionary=plate_offer.duplicate()
+	purchased["market_offer"]=int(float(purchased.price)*randf_range(0.75,1.20))
+	purchased["fees"]=0
+	purchased["available_at"]=absolute_minute()+1440
+	plates.append(purchased)
 	plate_offer={}
 	save_game()
 	plates_page()
 func sell_plate(plate:Dictionary):
-	if not plates.has(plate): return
-	cash+=int(plate.price*0.85)
+	if not plates.has(plate) or absolute_minute()<int(plate.get("available_at",0)): return
+	cash+=int(plate.get("market_offer",int(plate.price*0.85)))
 	plates.erase(plate)
 	save_game()
 	plates_page()
