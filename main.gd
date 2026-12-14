@@ -543,11 +543,16 @@ func plates_page():
 		var region=str({"Омск":55,"Москва":77,"Новосибирск":54,"Тюмень":72,"Екатеринбург":66}.get(city,55))
 		var letter=["А","В","Е","К","М","Н","О","Р","С","Т","У","Х"].pick_random()
 		plate_offer={"number":"%s %03d %s%s %s"%[letter,[111,222,333,555,777,999].pick_random(),letter,letter,region],"price":randi_range(30000,180000)}
-	label(list,"Предложение рынка",22)
-	btn(list,"%s | %d руб."%[plate_offer.number,plate_offer.price],purchase_plate)
+	var offer_card=surface(list)
+	muted(offer_card,"ПРЕДЛОЖЕНИЕ РЫНКА")
+	plate_preview(offer_card,str(plate_offer.number))
+	label(offer_card,money(int(plate_offer.price)),30)
+	primary(offer_card,"Приобрести номер",purchase_plate)
 	for plate in plates:
-		label(list,str(plate.number)+" • на сохранении",22)
-		btn(list,"Продать за %d руб."%int(plate.price*0.85),func(): sell_plate(plate))
+		var saved_card=surface(list)
+		muted(saved_card,"НА СОХРАНЕНИИ")
+		plate_preview(saved_card,str(plate.number))
+		btn(saved_card,"Продать за "+money(int(plate.price*0.85)),func(): sell_plate(plate))
 	btn(root,"Назад",func(): page(false))
 func purchase_plate():
 	if cash<plate_offer.price: return
@@ -569,9 +574,12 @@ func sell_plate(plate:Dictionary):
 func assign_plate_page():
 	new_screen()
 	label(root,"МРЭО • госпошлина 3000 руб.",22)
-	if selected.has("plate"): label(root,"Установлен: "+str(selected.plate),22)
+	if selected.has("plate"): plate_preview(root,str(selected.plate))
+	var available=scrolling(root)
 	for plate in plates:
-		btn(root,str(plate.number),func(): assign_plate(plate))
+		var plate_card=surface(available)
+		plate_preview(plate_card,str(plate.number))
+		btn(plate_card,"Установить номер",func(): assign_plate(plate))
 	btn(root,"Назад",func(): detail_page(selected))
 func assign_plate(plate:Dictionary):
 	if cash<3000 or not plates.has(plate): return
@@ -820,3 +828,42 @@ func advance_listings():
 		var ratio=float(listing.ask)/maxf(1.0,estimate)
 		if randf()<clampf(0.65/ratio/ratio,0.08,0.95):
 			listing.offer=roundi(minf(float(listing.ask),estimate*randf_range(0.85,1.08))/1000.0)*1000
+
+func plate_preview(parent:Node,number:String):
+	var parts=number.split(" ",false)
+	var plate=PanelContainer.new()
+	plate.custom_minimum_size.y=82
+	var st=ui_style("f5f5f1","161616",8)
+	st.set_border_width_all(3)
+	plate.add_theme_stylebox_override("panel",st)
+	parent.add_child(plate)
+	var line=HBoxContainer.new()
+	plate.add_child(line)
+	var main=Label.new()
+	main.text=" ".join(parts.slice(0,parts.size()-1)) if parts.size()>1 else number
+	main.add_theme_color_override("font_color",Color("101010"))
+	main.add_theme_font_size_override("font_size",34)
+	main.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	main.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	line.add_child(main)
+	var sep=VSeparator.new()
+	line.add_child(sep)
+	var region=VBoxContainer.new()
+	region.custom_minimum_size.x=70
+	region.add_theme_constant_override("separation",0)
+	line.add_child(region)
+	var code=label(region,parts[parts.size()-1] if parts.size()>1 else "",28)
+	code.add_theme_color_override("font_color",Color("101010"))
+	code.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var bottom=HBoxContainer.new()
+	region.add_child(bottom)
+	var rus=label(bottom,"RUS",13)
+	rus.add_theme_color_override("font_color",Color("101010"))
+	var flag=VBoxContainer.new()
+	flag.add_theme_constant_override("separation",0)
+	bottom.add_child(flag)
+	for shade in ["ffffff","1645a5","dc2935"]:
+		var stripe=ColorRect.new()
+		stripe.color=Color(shade)
+		stripe.custom_minimum_size=Vector2(24,5)
+		flag.add_child(stripe)
