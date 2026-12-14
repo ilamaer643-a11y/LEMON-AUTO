@@ -257,15 +257,54 @@ func page(o:bool):
 func business_page():
 	new_screen()
 	var content=scrolling(root)
-	label(content,"Твой бизнес",32)
-	var wallet=surface(content)
-	muted(wallet,"ДОСТУПНЫЕ СРЕДСТВА")
-	label(wallet,money(cash),32)
-	btn(content,"Подработки",jobs_page)
-	btn(content,"Госномера и МРЭО",plates_page)
-	btn(content,"Цель • Ferrari",ferrari_page)
-	btn(content,"Совет Миши",func(): mentor_speak("Сначала осмотр, потом торг."))
+	muted(content,"ЛИЧНЫЙ КАБИНЕТ  /  ДЕНЬ %d"%day)
+	label(content,player_name,34)
+	muted(content,city)
+	var wallet=surface(content,"21342f")
+	muted(wallet,"СВОБОДНЫЕ СРЕДСТВА")
+	var balance=label(wallet,money(cash),38)
+	balance.modulate=Color("83e6b1")
+	var assets=0
+	for car in garage: assets+=int(car.price)
+	for plate in plates: assets+=int(plate.price)
+	stat_line(wallet,"Активы по цене покупки",money(assets))
+	stat_line(wallet,"Всего капитал",money(cash+assets))
+	var stats=HBoxContainer.new()
+	content.add_child(stats)
+	var cars=surface(stats)
+	cars.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	muted(cars,"АВТОМОБИЛИ")
+	label(cars,str(garage.size()),36)
+	var orders=surface(stats)
+	orders.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	muted(orders,"ЗАКАЗЫ")
+	label(orders,str(jobs_done),36)
+	label(content,"Направления бизнеса",26)
+	business_tile(content,"01","Подработки","Заработок без покупки автомобиля",jobs_page)
+	business_tile(content,"02","Госномера и МРЭО","Коллекция и регистрация",plates_page)
+	business_tile(content,"03","Путь к Ferrari","Прогресс главной цели",ferrari_page)
+	business_tile(content,"04","Наставник Миша","Советы по первой сделке",mentor_page)
 	btn(root,"На авторынок",func(): page(false))
+func business_tile(parent:Node,num:String,heading:String,description:String,action:Callable):
+	var tile=surface(parent)
+	muted(tile,num+"  /  БИЗНЕС",14)
+	label(tile,heading,25)
+	muted(tile,description,17)
+	btn(tile,"Открыть",action)
+func mentor_page():
+	new_screen()
+	var content=scrolling(root)
+	label(content,"Миша",34)
+	muted(content,"Наставник • автомобильный бизнес")
+	var bubble=surface(content,"263246")
+	label(bubble,"Привет, "+player_name+"!",24)
+	muted(bubble,"Не спеши тратить весь капитал. Оставляй деньги на диагностику, доставку и ремонт.",21)
+	var advice=surface(content)
+	label(advice,"Следующий шаг",23)
+	var hints=["Найди машину и проверь состояние.","Попробуй снизить цену.","Купи автомобиль с запасом денег.","Оцени выгоду ремонта.","Продай автомобиль.","Сравнивай полную себестоимость и цену продажи."]
+	muted(advice,hints[clampi(tutorial,0,5)],21)
+	btn(advice,"Прослушать совет",func(): mentor_speak(hints[clampi(tutorial,0,5)]))
+	primary(root,"Вернуться на рынок",func(): page(false))
 func search_page():
 	new_screen()
 	label(root,"Поиск автомобилей",30)
@@ -523,12 +562,29 @@ func assign_plate(plate:Dictionary):
 	detail_page(selected)
 func ferrari_page():
 	new_screen()
-	label(root,"Ferrari 296 GTB",32)
-	label(root,"45 000 000 руб.",32)
-	label(root,"Тачка невозврата" if ferrari_bought else "Главная цель кампании",22)
-	if not ferrari_bought:
-		btn(root,"Купить Ferrari",purchase_ferrari)
-	btn(root,"Назад",func(): page(false))
+	var content=scrolling(root)
+	muted(content,"ГЛАВА 01  /  ГЛАВНАЯ ЦЕЛЬ")
+	var hero=surface(content,"2b2029")
+	vehicle_photo(hero,{"name":"Ferrari 296 GTB"},true)
+	label(hero,"Ferrari 296 GTB",36)
+	muted(hero,"Тачка невозврата")
+	label(hero,money(45000000),34)
+	var progress=surface(content)
+	label(progress,"Путь к мечте",26)
+	var bar=ProgressBar.new()
+	bar.max_value=45000000
+	bar.value=cash
+	bar.custom_minimum_size.y=22
+	progress.add_child(bar)
+	stat_line(progress,"Накоплено",money(cash))
+	stat_line(progress,"Осталось",money(maxi(0,45000000-cash)))
+	for milestone in [500000,2000000,5000000,15000000,45000000]:
+		stat_line(progress,"Достигнуто" if cash>=milestone else "Следующая отметка",money(milestone))
+	if ferrari_bought:
+		label(content,"Кампания завершена. Свободная игра.",24)
+	else:
+		primary(content,"Купить Ferrari",purchase_ferrari)
+	btn(root,"Назад",business_page)
 func purchase_ferrari():
 	if ferrari_bought or cash<45000000: return
 	cash-=45000000
