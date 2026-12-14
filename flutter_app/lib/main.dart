@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const MaterialApp(debugShowCheckedModeBanner:false, home: Game()));
@@ -11,6 +12,10 @@ class Game extends StatefulWidget {
 }
 class _GameState extends State<Game> {
  final rng=Random();
+ Map<String,dynamic> photos={};
+ List<dynamic> pictures(Map<String,dynamic> c){final name=c['name'].toString().toLowerCase().replaceAll('лада','lada');return photos.entries.where((e)=>e.key.toLowerCase()==name).expand((e)=>e.value as List).toList();}
+ Widget photo(Map<String,dynamic> c,{int index=0}){final list=pictures(c);if(list.isEmpty)return const Center(child:Icon(Icons.directions_car_filled,size:78,color:Colors.white54));final item=list[index];return Image.asset('assets/photos/'+item['path'].toString().split('/').last,fit:BoxFit.cover,width:double.infinity,errorBuilder:(_,__,___)=>const Center(child:Icon(Icons.broken_image)));}
+ Widget gallery(Map<String,dynamic> c){final list=pictures(c);return Column(children:[SizedBox(height:220,child:list.isEmpty?photo(c):PageView.builder(itemCount:list.length,itemBuilder:(_,i)=>photo(c,index:i))),if(list.isNotEmpty)ExpansionTile(title:Text('Фотографии: ${list.length} • авторство'),children:list.map((p)=>ListTile(title:Text(p['author']??''),subtitle:Text('${p['license']}\n${p['source']}\n${p['license_url']}\n${p['changes']}'))).toList())]);}
  int cash=150000, minutes=540, tab=0, serial=0, lastJob=-2;
  bool ready=false, won=false, affordable=false, favorites=false;
  String query='';
@@ -23,6 +28,7 @@ class _GameState extends State<Game> {
  String rub(int n)=>'${n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'),(_)=>' ')} ₽';
  @override void initState(){super.initState();load();}
  Future<void> load() async {
+ try{photos=Map<String,dynamic>.from(jsonDecode(await rootBundle.loadString('assets/photos/index.json')));}catch(_){}
  final p=await SharedPreferences.getInstance();
  final raw=p.getString('business_v1');
  if(raw!=null){try{final d=jsonDecode(raw);cash=d['cash'];minutes=d['minutes'];serial=d['serial'];lastJob=d['lastJob'];won=d['won'];reputation=d['reputation']??50;lastRefresh=d['lastRefresh']??-180;market=List<Map<String,dynamic>>.from(d['market']);garage=List<Map<String,dynamic>>.from(d['garage']);ledger=List<Map<String,dynamic>>.from(d['ledger']);tasks=List<Map<String,dynamic>>.from(d['tasks']);}catch(_){}}
@@ -40,7 +46,7 @@ class _GameState extends State<Game> {
  Widget action(String label,VoidCallback? f)=>FilledButton(onPressed:f,child:Text(label));
  int estimate(Map<String,dynamic> c)=>(c['value']*(.55+c['condition']*.005)).round();
  Widget car(Map<String,dynamic> c,bool owned)=>panel(InkWell(onTap:()=>details(c,owned),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
- Container(height:130,decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xff30485c),Color(0xff101923)]),borderRadius:BorderRadius.circular(14)),child:Stack(children:[const Center(child:Icon(Icons.directions_car_filled,size:78,color:Colors.white54)),if(!owned)Positioned(right:4,top:4,child:IconButton(icon:Icon(c['favorite']==true?Icons.favorite:Icons.favorite_border,color:Colors.redAccent),onPressed:()=>act(()=>c['favorite']=c['favorite']!=true)))])),
+ Container(height:130,decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xff30485c),Color(0xff101923)]),borderRadius:BorderRadius.circular(14)),child:Stack(children:[Positioned.fill(child:ClipRRect(borderRadius:BorderRadius.circular(14),child:photo(c))),if(!owned)Positioned(right:4,top:4,child:IconButton(icon:Icon(c['favorite']==true?Icons.favorite:Icons.favorite_border,color:Colors.redAccent),onPressed:()=>act(()=>c['favorite']=c['favorite']!=true)))])),
  const SizedBox(height:12),Text(rub(owned?c['cost']:c['price']),style:const TextStyle(fontSize:26,fontWeight:FontWeight.w800,color:Colors.tealAccent)),
  Text(c['name'],style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),
  Text("${c['year']??'—'} г. • ${c['mileage']??'—'} км",style:const TextStyle(color:Colors.white60)),
@@ -50,6 +56,7 @@ class _GameState extends State<Game> {
  ])));
  Future<void> details(Map<String,dynamic> c,bool owned) async {
  await showModalBottomSheet<void>(context:context,isScrollControlled:true,useSafeArea:true,backgroundColor:const Color(0xff192332),builder:(ctx)=>StatefulBuilder(builder:(ctx,local)=>Padding(padding:EdgeInsets.only(bottom:MediaQuery.of(ctx).viewInsets.bottom),child:FractionallySizedBox(heightFactor:.88,child:ListView(padding:const EdgeInsets.all(20),children:[
+ gallery(c),
  Text(c['name'],style:const TextStyle(fontSize:30,fontWeight:FontWeight.bold)),
  Text(rub(owned?c['cost']:c['price']),style:const TextStyle(fontSize:28,color:Colors.tealAccent)),
  Text('Рыночная оценка: ${rub(c['value'])}'),
