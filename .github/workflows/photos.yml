@@ -1,0 +1,23 @@
+name: Collect car photos
+on:
+  push:
+    paths:
+      - '.github/workflows/photos.yml'
+      - 'tools/collect_photos.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests pillow
+      - run: python tools/collect_photos.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: car-photo-pack
+          path: data/photos/
+          retention-days: 30
