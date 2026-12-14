@@ -10,6 +10,8 @@ var message=""
 var player_name=""
 var city=""
 var query=""
+var affordable_only=false
+var favorites_only=false
 var catalog:Array=[]
 var photo_index:Dictionary={}
 var plates:Array=[]
@@ -40,10 +42,12 @@ func generate():
 	market.clear()
 	for i in range(24):
 		var model_name:String=["ВАЗ 2114","LADA Kalina","LADA Priora","Renault Logan"][i%4]
+		var base_price=120000
 		if i>=4 and not catalog.is_empty():
 			var entry:Dictionary=catalog.pick_random()
 			model_name=str(entry.brand)+" "+str(entry.model)
-		market.append({"name":model_name,"city":city if i<4 else cities_list.pick_random(),"price":randi_range(85000,175000),"condition":randi_range(35,85),"mileage":randi_range(120000,280000),"inspected":false,"cost":0,"color":randf()})
+			base_price=estimated_market_base(str(entry.brand))
+		market.append({"name":model_name,"city":city if i<4 else cities_list.pick_random(),"price":int(base_price*randf_range(0.72,1.45)),"condition":randi_range(35,85),"mileage":randi_range(120000,280000),"inspected":false,"cost":0,"color":randf()})
 func save_game():
 	var f=FileAccess.open("user://lemon.json",FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify({"cash":cash,"market":market,"garage":garage,"player_name":player_name,"city":city,"day":day,"jobs_done":jobs_done,"tutorial":tutorial,"plates":plates,"ferrari_bought":ferrari_bought}))
@@ -206,8 +210,15 @@ func page(o:bool):
 	btn(filters,"Поиск",func(): search_page())
 	if not owned: btn(filters,"Новый день",func(): day+=1; generate(); save_game(); page(false))
 	var items=garage if owned else market
+	if not owned:
+		var chips=HBoxContainer.new()
+		content.add_child(chips)
+		btn(chips,"В бюджете ✓" if affordable_only else "В бюджете",func(): affordable_only=not affordable_only; page(false))
+		btn(chips,"Избранное ✓" if favorites_only else "Избранное",func(): favorites_only=not favorites_only; page(false))
 	var count=0
 	for item in items:
+		if not owned and affordable_only and int(item.price)+delivery_cost(item)>cash: continue
+		if not owned and favorites_only and not item.get("favorite",false): continue
 		if not query.is_empty() and not str(item.name).to_lower().contains(query.to_lower()): continue
 		count+=1
 		var card=surface(content)
@@ -219,7 +230,19 @@ func page(o:bool):
 		price_label.modulate=Color("9ee3b6")
 		muted(card,"%s  •  %s км"%[item.get("city",city),str(item.mileage)])
 		muted(card,"Диагностика пройдена" if item.inspected else "Состояние не проверено")
-		primary(card,"Открыть объявление" if not owned else "Управление автомобилем",func(): detail_page(item))
+		var actions=HBoxContainer.new()
+		card.add_child(actions)
+		primary(actions,"Подробнее" if not owned else "Управление",func(): detail_page(item))
+		if not owned:
+			var favorite=Button.new()
+			favorite.text="♥" if item.get("favorite",false) else "♡"
+			favorite.custom_minimum_size=Vector2(58,56)
+			favorite.add_theme_font_size_override("font_size",28)
+			actions.add_child(favorite)
+			favorite.pressed.connect(func():
+				item["favorite"]=not item.get("favorite",false)
+				favorite.text="♥" if item.favorite else "♡"
+				save_game())
 	if count==0: muted(content,"Автомобилей не найдено")
 	var nav_shell=surface(root,"111722")
 	var nav=HBoxContainer.new()
@@ -587,3 +610,14 @@ func job_card(parent:Node,heading:String,description:String,reward:int):
 	var pay=label(card,money(reward),28)
 	pay.modulate=Color("83e6b1")
 	btn(card,"Принять заказ",func(): complete_job(reward))
+
+func estimated_market_base(brand:String)->int:
+	# Gameplay balancing estimates, not real market quotations.
+	match brand.to_lower():
+		"lada","газ","уаз": return 230000
+		"ferrari","lamborghini","bentley","rolls-royce": return 22000000
+		"porsche","maserati": return 6500000
+		"bmw","mercedes-benz","audi","lexus": return 2200000
+		"haval","geely","chery","exeed","tank": return 1900000
+		"toyota","honda","mazda","nissan": return 850000
+		_: return 650000
