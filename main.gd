@@ -21,6 +21,9 @@ var plate_offer={}
 var cities_list=["Омск","Москва","Новосибирск","Тюмень","Екатеринбург"]
 var road_estimates=[[0,2700,650,630,950],[2700,0,3350,2100,1800],[650,3350,0,1280,1600],[630,2100,1280,0,330],[950,1800,1600,330,0]]
 var day:int=1
+var hour:int=9
+var deals:Array=[]
+var reputation:int=0
 var jobs_done:int=0
 var tutorial:int=0
 func _ready():
@@ -55,7 +58,7 @@ func generate():
 		market.append({"name":model_name,"city":city if i<4 else cities_list.pick_random(),"price":int(base_price*randf_range(0.72,1.45)),"condition":randi_range(35,85),"mileage":randi_range(120000,280000),"inspected":false,"cost":0,"color":randf()})
 func save_game():
 	var f=FileAccess.open("user://lemon.tmp",FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"cash":cash,"market":market,"garage":garage,"player_name":player_name,"city":city,"day":day,"jobs_done":jobs_done,"tutorial":tutorial,"plates":plates,"ferrari_bought":ferrari_bought}))
+	if f: f.store_string(JSON.stringify({"cash":cash,"market":market,"garage":garage,"player_name":player_name,"city":city,"day":day,"hour":hour,"deals":deals,"reputation":reputation,"jobs_done":jobs_done,"tutorial":tutorial,"plates":plates,"ferrari_bought":ferrari_bought}))
 	if f:
 		f.close()
 		var dir=DirAccess.open("user://")
@@ -72,6 +75,9 @@ func load_game():
 			player_name=d.get("player_name","")
 			city=d.get("city","")
 			day=int(d.get("day",1))
+			hour=int(d.get("hour",9))
+			deals=d.get("deals",[])
+			reputation=int(d.get("reputation",0))
 			jobs_done=int(d.get("jobs_done",0))
 			tutorial=int(d.get("tutorial",0))
 			plates=d.get("plates",[])
@@ -202,7 +208,7 @@ func page(o:bool):
 	var heading=VBoxContainer.new()
 	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	top.add_child(heading)
-	muted(heading,city+"  /  День %d"%day)
+	muted(heading,city+"  /  День %d • %02d:00"%[day,hour])
 	var balance_label=label(heading,money(cash),30)
 	balance_label.autowrap_mode=TextServer.AUTOWRAP_OFF
 	var profile=Button.new()
@@ -282,7 +288,7 @@ func page(o:bool):
 		primary(nav,"Рынок",func(): query=""; page(false))
 		btn(nav,"Гараж",func(): query=""; page(true))
 	btn(nav,"Бизнес",business_page)
-	btn(nav,"Карьера",ferrari_page)
+	btn(nav,"Карьера",career_hub)
 func business_page():
 	screen_accent=Color("66a8ff")
 	new_screen()
@@ -445,6 +451,7 @@ func inspect_car():
 		refresh("Недостаточно денег для диагностики")
 		return
 	cash-=500
+	advance_time(2)
 	selected.inspected=true
 	ensure_parts(selected)
 	if tutorial==0: tutorial=1
@@ -454,8 +461,10 @@ func haggle():
 	if selected.get("negotiated",false): return
 	if not market.has(selected): return
 	selected.negotiated=true
+	advance_time(1)
 	if tutorial==1: tutorial=2
 	if randf()<0.7:
+		selected["reference_price"]=int(selected.get("reference_price",selected.price))
 		selected.price=int(selected.price*0.92)
 		refresh("Продавец согласился")
 	else: refresh("Продавец отказался")
@@ -466,6 +475,7 @@ func buy():
 		refresh("Недостаточно денег")
 		return
 	cash-=int(selected.price)+shipping
+	advance_time(2)
 	selected.cost+=shipping
 	if shipping>0:
 		for d in range(maxi(1,ceili(float(shipping)/5000.0))):
@@ -488,12 +498,15 @@ func repair():
 	selected.condition=mini(100,int(selected.condition)+20)
 	refresh("Ремонт выполнен")
 func sale_price()->int:
-	return int(selected.price*(0.65+float(selected.condition)/100.0))
+	return market_value(selected)
 func sell():
 	if not garage.has(selected) or not selected.has("listing"): return
 	var p=int(selected.listing.get("offer",0))
 	if p<=0: return
 	cash+=p
+	deals.push_front({"name":selected.name,"revenue":p,"cost":int(selected.cost),"day":day})
+	reputation+=1
+	advance_time(1)
 	play_effect(990.0)
 	message="Продано. Прибыль: %d руб."%(p-selected.cost)
 	garage.erase(selected)
@@ -807,6 +820,7 @@ func service_page():
 func repair_part(part:String,cost:int):
 	if not garage.has(selected) or cash<cost or int(selected.parts[part])>=100: return
 	cash-=cost
+	advance_time(4)
 	selected.cost+=cost
 	selected.parts[part]=100
 	recalculate_condition(selected)
@@ -870,7 +884,7 @@ func advance_listings():
 		var listing:Dictionary=car.listing
 		listing.days=int(listing.days)+1
 		if int(listing.offer)>0: continue
-		var estimate=float(car.price)*(0.65+float(car.condition)/100.0)
+		var estimate=float(market_value(car))
 		var ratio=float(listing.ask)/maxf(1.0,estimate)
 		if randf()<clampf(0.65/ratio/ratio,0.08,0.95):
 			listing.offer=roundi(minf(float(listing.ask),estimate*randf_range(0.85,1.08))/1000.0)*1000
@@ -948,3 +962,38 @@ func search_catalog():
 			if added>=8: break
 	save_game()
 	page(false)
+
+func advance_time(hours:int):
+	hour+=hours
+	while hour>=24:
+		hour-=24
+		day+=1
+		advance_listings()
+
+func market_value(car:Dictionary)->int:
+	var reference=float(car.get("reference_price",car.price))
+	return roundi(reference*(0.65+float(car.condition)/100.0)/1000.0)*1000
+
+func career_hub():
+	screen_accent=Color("f5b85b")
+	new_screen()
+	var content=scrolling(root)
+	label(content,"Моя карьера",32)
+	var overview=surface(content,"303343")
+	var profit:int=0
+	for deal in deals:
+		profit+=int(deal.revenue)-int(deal.cost)
+	stat_line(overview,"Закрыто сделок",str(deals.size()))
+	stat_line(overview,"Чистый результат",money(profit))
+	stat_line(overview,"Репутация",str(reputation))
+	primary(overview,"Цель: Ferrari 296 GTB",ferrari_page)
+	label(content,"История сделок",25)
+	if deals.is_empty(): muted(content,"Здесь появится первая продажа.")
+	for deal in deals:
+		var card=surface(content,"243142")
+		label(card,str(deal.name),24)
+		muted(card,"День %d"%int(deal.day))
+		stat_line(card,"Вложения",money(int(deal.cost)))
+		stat_line(card,"Выручка",money(int(deal.revenue)))
+		stat_line(card,"Результат",money(int(deal.revenue)-int(deal.cost)))
+	btn(root,"На авторынок",func(): page(false))
