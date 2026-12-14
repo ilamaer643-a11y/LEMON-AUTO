@@ -11,6 +11,7 @@ var player_name=""
 var city=""
 var query=""
 var catalog:Array=[]
+var photo_index:Dictionary={}
 var plates:Array=[]
 var ferrari_bought=false
 var plate_offer={}
@@ -35,6 +36,10 @@ func _ready():
 	if cf:
 		var parsed=JSON.parse_string(cf.get_as_text())
 		if parsed is Array: catalog=parsed
+	var pf=FileAccess.open("res://data/photos/index.json",FileAccess.READ)
+	if pf:
+		var photo_data=JSON.parse_string(pf.get_as_text())
+		if photo_data is Dictionary: photo_index=photo_data
 	load_game()
 	if city.is_empty(): welcome()
 	else:
@@ -207,6 +212,7 @@ func page(o:bool):
 		if not query.is_empty() and not str(item.name).to_lower().contains(query.to_lower()): continue
 		count+=1
 		var card=surface(content)
+		vehicle_photo(card,item,false)
 		muted(card,"В ГАРАЖЕ" if owned else "ЧАСТНОЕ ОБЪЯВЛЕНИЕ")
 		var name_label=label(card,item.name,25)
 		name_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -267,6 +273,7 @@ func select_car(item:Dictionary):
 	info.add_child(panel)
 	var details=VBoxContainer.new()
 	panel.add_child(details)
+	vehicle_photo(details,item,true)
 	label(details,item.name,30)
 	muted(details,"ИНФОРМАЦИЯ ОБ АВТОМОБИЛЕ")
 	label(details,money(int(item.price)),32)
@@ -465,3 +472,27 @@ func purchase_ferrari():
 	save_game()
 	mentor_speak(message)
 	page(true)
+
+func vehicle_photo(parent:Node,item:Dictionary,full:bool):
+	var key=str(item.name).replace("ВАЗ ","LADA ")
+	var photos:Array=photo_index.get(key,[])
+	if photos.is_empty(): return
+	var image=TextureRect.new()
+	image.custom_minimum_size.y=240 if full else 170
+	image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	parent.add_child(image)
+	var position=[0]
+	var credit=Label.new()
+	credit.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	credit.add_theme_font_size_override("font_size",12)
+	parent.add_child(credit)
+	var update=func():
+		var photo:Dictionary=photos[position[0]]
+		if ResourceLoader.exists(photo.path): image.texture=load(photo.path)
+		credit.text=str(photo.author)+" • "+str(photo.license)+" • WebP / resize"
+		credit.tooltip_text=str(photo.source)+"\n"+str(photo.license_url)
+	update.call()
+	if full:
+		btn(parent,"Следующее фото",func(): position[0]=(position[0]+1)%photos.size(); update.call())
+		btn(parent,"Источник и лицензия",func(): OS.shell_open(str(photos[position[0]].source)))
