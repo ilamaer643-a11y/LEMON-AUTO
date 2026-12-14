@@ -39,8 +39,12 @@ func _ready():
 		if market.is_empty(): generate()
 		page(false)
 func generate():
-	market.clear()
-	for i in range(24):
+	var retained:Array=[]
+	for car in market:
+		if car.get("favorite",false) or randf()<0.45: retained.append(car)
+	market=retained
+	if market.size()>=24: return
+	for i in range(24-market.size()):
 		var model_name:String=["ВАЗ 2114","LADA Kalina","LADA Priora","Renault Logan"][i%4]
 		var base_price=120000
 		if i>=4 and not catalog.is_empty():
@@ -49,8 +53,13 @@ func generate():
 			base_price=estimated_market_base(str(entry.brand))
 		market.append({"name":model_name,"city":city if i<4 else cities_list.pick_random(),"price":int(base_price*randf_range(0.72,1.45)),"condition":randi_range(35,85),"mileage":randi_range(120000,280000),"inspected":false,"cost":0,"color":randf()})
 func save_game():
-	var f=FileAccess.open("user://lemon.json",FileAccess.WRITE)
+	var f=FileAccess.open("user://lemon.tmp",FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify({"cash":cash,"market":market,"garage":garage,"player_name":player_name,"city":city,"day":day,"jobs_done":jobs_done,"tutorial":tutorial,"plates":plates,"ferrari_bought":ferrari_bought}))
+	if f:
+		f.close()
+		var dir=DirAccess.open("user://")
+		if dir.file_exists("lemon.json"): dir.copy("lemon.json","lemon.backup.json")
+		dir.rename("lemon.tmp","lemon.json")
 func load_game():
 	if FileAccess.file_exists("user://lemon.json"):
 		var f=FileAccess.open("user://lemon.json",FileAccess.READ)
@@ -342,6 +351,7 @@ func select_car(item:Dictionary):
 	var diagnostic=surface(info)
 	label(diagnostic,"Техническое состояние",25)
 	if item.inspected or owned:
+		ensure_parts(item)
 		var condition=int(item.condition)
 		var bar=ProgressBar.new()
 		bar.max_value=100
@@ -349,7 +359,6 @@ func select_car(item:Dictionary):
 		bar.custom_minimum_size.y=22
 		diagnostic.add_child(bar)
 		muted(diagnostic,"Общая оценка: %d из 100"%condition)
-		ensure_parts(item)
 		for part in item.parts:
 			part_meter(diagnostic,part,int(item.parts[part]))
 		muted(diagnostic,"Требуется ремонт" if condition<60 else ("Есть следы эксплуатации" if condition<85 else "Хорошее состояние"))
@@ -403,7 +412,10 @@ func refresh(s:String):
 	save_game()
 	detail_page(item)
 func inspect_car():
-	if selected.inspected or cash<500: return
+	if selected.inspected: return
+	if cash<500:
+		refresh("Недостаточно денег для диагностики")
+		return
 	cash-=500
 	selected.inspected=true
 	ensure_parts(selected)
@@ -412,6 +424,7 @@ func inspect_car():
 	refresh("Диагностика завершена")
 func haggle():
 	if selected.get("negotiated",false): return
+	if not market.has(selected): return
 	selected.negotiated=true
 	if tutorial==1: tutorial=2
 	if randf()<0.7:
@@ -419,13 +432,17 @@ func haggle():
 		refresh("Продавец согласился")
 	else: refresh("Продавец отказался")
 func buy():
+	if not market.has(selected): return
 	var shipping=delivery_cost(selected)
 	if cash<selected.price+shipping:
 		refresh("Недостаточно денег")
 		return
 	cash-=int(selected.price)+shipping
 	selected.cost+=shipping
-	if shipping>0: day+=maxi(1,ceili(float(shipping)/5000.0))
+	if shipping>0:
+		for d in range(maxi(1,ceili(float(shipping)/5000.0))):
+			day+=1
+			advance_listings()
 	selected.city=city
 	selected.cost+=selected.price
 	garage.append(selected)
