@@ -1,23 +1,15 @@
 # 🏎️ Операция Феррари | LEMON AUTO
 
-![Android build](https://github.com/ilamaer643-a11y/LEMON-AUTO/actions/workflows/android.yml/badge.svg)
 
 Симулятор автомобильного перекупщика. Стартовый капитал — 150 000 ₽. Цель — Ferrari 296 GTB за 45 000 000 ₽ в течение игрового года.
 
-## 📲 Скачать и проверить
+## 📲 Скачать APK
 
-![Flutter build](https://github.com/ilamaer643-a11y/LEMON-AUTO/actions/workflows/flutter.yml/badge.svg)
-
-[Новая Flutter-версия: сборки](https://github.com/ilamaer643-a11y/LEMON-AUTO/actions/workflows/flutter.yml). APK публикуется в Releases под названием Flutter test. Старая версия сохранена в ветке godot-legacy.
-
-
-| Версия | Скачать / открыть |
+| Версия | Прямая загрузка |
 |---|---|
-| Android APK — последний опубликованный тест | [Скачать APK из последнего Android-релиза](https://github.com/ilamaer643-a11y/LEMON-AUTO/releases) |
-| Android — статус автоматической сборки | [Открыть сборки](https://github.com/ilamaer643-a11y/LEMON-AUTO/actions/workflows/android.yml) |
-| Веб-версия (дополнительная) | [Играть в браузере](https://ilamaer643-a11y.github.io/LEMON-AUTO/) |
+| Flutter test №19 | [⬇ Скачать LEMON-AUTO.apk](https://github.com/ilamaer643-a11y/LEMON-AUTO/releases/download/flutter-19/LEMON-AUTO.apk) |
 
-В разделе Releases откройте самый новый релиз **Android test** и нажмите **LEMON-AUTO.apk**. Если Android-релизов ещё нет, первая успешная сборка пока не опубликована. Красный индикатор означает ошибку сборки; зелёный — успешное завершение последнего запуска.
+[Статус сборок](https://github.com/ilamaer643-a11y/LEMON-AUTO/actions/workflows/flutter.yml) · [Все релизы](https://github.com/ilamaer643-a11y/LEMON-AUTO/releases)
 
 ## Установка на ПК
 
@@ -29,7 +21,7 @@ APK предназначен для ARM64 и x86-64. Тестовые сборк
 
 ## Разработка
 
-Основная платформа — Android. Карточный интерфейс с фотографиями, без 3D. Godot 4.4.1. Веб-сборка запускается вручную.
+Основная платформа — Android. Карточный интерфейс с фотографиями, без 3D. Flutter. Старая версия Godot сохранена в ветке godot-legacy.
 
 Проект находится в активной разработке. Годовой баланс, соответствие фотографий моделям, ГОСТ госномеров и полноценная игровая механика требуют проверки.
 
@@ -44,7 +36,7 @@ APK предназначен для ARM64 и x86-64. Тестовые сборк
 | Диагностика и ремонт | 🟡 Пять узлов, цены и сроки; тесты ожидаются |
 | Гараж и бизнес | 🟡 Расширение, механики, зарплата; тесты ожидаются |
 | Госномера по ГОСТ | 🔴 |
-| Аукционы | 🔴 |
+| Аукционы | 🟡 Ставки, резерв, завершение торгов и возврат денег; игровые тесты ожидаются |
 | Ferrari за год | 🔴 Симуляция баланса не выполнена |
 | Оформление всех экранов | 🟡 Карточки и галерея; полный редизайн не завершён |
 
