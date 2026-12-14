@@ -80,128 +80,183 @@ func btn(p:Node,s:String,a:Callable):
 	b.add_theme_font_size_override("font_size",20)
 	p.add_child(b)
 	b.pressed.connect(func(): play_effect(); a.call())
+func surface(parent:Node, shade:String="202630")->VBoxContainer:
+	var panel=PanelContainer.new()
+	parent.add_child(panel)
+	var style=StyleBoxFlat.new()
+	style.bg_color=Color(shade)
+	style.set_corner_radius_all(18)
+	style.content_margin_left=16
+	style.content_margin_right=16
+	style.content_margin_top=14
+	style.content_margin_bottom=14
+	panel.add_theme_stylebox_override("panel",style)
+	var content=VBoxContainer.new()
+	content.add_theme_constant_override("separation",8)
+	panel.add_child(content)
+	return content
+func muted(parent:Node, words:String, n:int=17):
+	var l=label(parent,words,n)
+	l.modulate=Color("a7afbf")
+	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	return l
+func primary(parent:Node, words:String, action:Callable):
+	btn(parent,words,action)
+	var button=parent.get_child(parent.get_child_count()-1)
+	var style=StyleBoxFlat.new()
+	style.bg_color=Color("bc3345")
+	style.set_corner_radius_all(12)
+	button.add_theme_stylebox_override("normal",style)
+func money(amount:int)->String:
+	var digits=str(absi(amount))
+	var result=""
+	for i in range(digits.length()):
+		if i>0 and (digits.length()-i)%3==0: result+=" "
+		result+=digits[i]
+	return ("-" if amount<0 else "")+result+" руб."
 func new_screen():
 	if is_instance_valid(root):
 		remove_child(root)
 		root.queue_free()
 	root=VBoxContainer.new()
 	add_child(root)
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,16)
-	root.add_theme_constant_override("separation",8)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,14)
+	root.add_theme_constant_override("separation",10)
 	animate_page()
+func scrolling(parent:Node)->VBoxContainer:
+	var scroll=ScrollContainer.new()
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone=10
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	parent.add_child(scroll)
+	var content=VBoxContainer.new()
+	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation",12)
+	scroll.add_child(content)
+	return content
 func welcome():
 	new_screen()
-	var hero=label(root,"ОПЕРАЦИЯ\nФЕРРАРИ",40)
-	hero.modulate=Color("ff626b")
-	hero.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	var tagline=label(root,"От 150 тысяч до суперкара",22)
-	tagline.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	var space=Control.new()
-	space.custom_minimum_size.y=30
-	root.add_child(space)
-	var intro=label(root,"Ты несколько лет работал и накопил 150 000 рублей. Теперь пора открыть собственный автомобильный бизнес. Твоя цель — Ferrari 296 GTB за 45 миллионов.",22)
-	intro.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var content=scrolling(root)
+	muted(content,"КАРЬЕРА  /  НОВАЯ ИГРА")
+	var hero=surface(content,"2b2029")
+	var headline=label(hero,"ОПЕРАЦИЯ\nФЕРРАРИ",40)
+	headline.modulate=Color("ff6875")
+	muted(hero,"От первой сделки до суперкара",20)
+	var capital=surface(content)
+	muted(capital,"СТАРТОВЫЙ КАПИТАЛ")
+	label(capital,"150 000 руб.",38)
+	muted(capital,"Ты накопил деньги и решил открыть автомобильный бизнес. Твоя цель — Ferrari 296 GTB за 45 миллионов.",21)
+	var form=surface(content)
+	label(form,"Твой профиль",25)
 	var name_input=LineEdit.new()
 	name_input.virtual_keyboard_enabled=true
-	name_input.add_theme_font_size_override("font_size",24)
-	name_input.placeholder_text="Твоё имя"
+	name_input.placeholder_text="Имя игрока"
 	name_input.custom_minimum_size.y=56
-	root.add_child(name_input)
+	form.add_child(name_input)
 	if OS.has_feature("web"):
-		btn(root,"Ввести имя",func():
+		btn(form,"Ввести имя",func():
 			var value=JavaScriptBridge.eval("window.prompt('Как тебя зовут?', '')",true)
 			if value is String: name_input.text=value)
+	muted(form,"Город начала карьеры")
 	var cities=OptionButton.new()
 	cities.custom_minimum_size.y=56
-	cities.add_theme_font_size_override("font_size",22)
 	for c in ["Омск","Москва","Санкт-Петербург","Новосибирск","Тюмень","Екатеринбург","Казань","Краснодар","Владивосток","Красноярск","Уфа","Самара"]:
 		cities.add_item(c)
-	root.add_child(cities)
-	btn(root,"Начать карьеру",func():
+	form.add_child(cities)
+	primary(root,"Начать карьеру",func():
 		player_name=name_input.text.strip_edges()
 		if player_name.is_empty(): player_name="Новичок"
 		city=cities.get_item_text(cities.selected)
 		if market.is_empty(): generate()
 		save_game()
-		message="Миша: сначала диагностика, потом торг. Открой объявление."
-		mentor_speak(message)
+		message="Миша: сначала диагностика, потом торг."
 		page(false))
 func page(o:bool):
 	owned=o
 	new_screen()
-	label(root,"ОПЕРАЦИЯ ФЕРРАРИ",26)
-	label(root,"%d руб."%cash,36)
-	label(root,city+"  |  День %d"%day,18)
-	label(root,"Цель: 45 000 000 руб.",18)
-	if tutorial<5:
-		var hint=label(root,["Миша: открой объявление и проверь машину.","Миша: попробуй договориться о цене.","Миша: купи машину, оставив резерв.","Миша: оцени расходы на ремонт.","Миша: продай машину и посчитай прибыль."][tutorial],18)
-		hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var top=HBoxContainer.new()
+	root.add_child(top)
+	var heading=VBoxContainer.new()
+	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	top.add_child(heading)
+	muted(heading,city+"  /  День %d"%day)
+	label(heading,money(cash),32)
+	btn(top,"Меню",business_page)
+	var content=scrolling(root)
+	var goal=surface(content)
+	muted(goal,"ЦЕЛЬ КАРЬЕРЫ  /  FERRARI 296 GTB")
 	var progress=ProgressBar.new()
 	progress.max_value=45000000
 	progress.value=cash
 	progress.show_percentage=false
-	root.add_child(progress)
-	if not message.is_empty():
-		var msg=label(root,message,18)
-		msg.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var search=LineEdit.new()
-	search.custom_minimum_size.y=48
-	search.virtual_keyboard_enabled=true
-	search.placeholder_text="Поиск по марке и модели"
-	search.text=query
-	root.add_child(search)
-	var scroll=ScrollContainer.new()
-	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.scroll_deadzone=12
-	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	root.add_child(scroll)
-	var list=VBoxContainer.new()
-	list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation",12)
-	scroll.add_child(list)
+	progress.custom_minimum_size.y=8
+	goal.add_child(progress)
+	muted(goal,"%.2f%% от 45 млн руб."%(float(cash)/450000.0))
+	if tutorial<5 or not message.is_empty():
+		var mentor=surface(content,"29303a")
+		label(mentor,"Миша • наставник",19)
+		muted(mentor,message if not message.is_empty() else ["Открой объявление и проверь машину.","Попробуй договориться о цене.","Купи машину, оставив резерв.","Оцени расходы на ремонт.","Продай машину и посчитай прибыль."][tutorial],19)
+	label(content,"Мой гараж" if owned else "Авторынок",30)
+	var filters=HBoxContainer.new()
+	content.add_child(filters)
+	btn(filters,"Поиск",func(): search_page())
+	if not owned: btn(filters,"Новый день",func(): day+=1; generate(); save_game(); page(false))
 	var items=garage if owned else market
+	var count=0
 	for item in items:
 		if not query.is_empty() and not str(item.name).to_lower().contains(query.to_lower()): continue
-		var panel=PanelContainer.new()
-		list.add_child(panel)
-		var style=StyleBoxFlat.new()
-		style.bg_color=Color("202b39")
-		style.set_corner_radius_all(14)
-		style.content_margin_left=16
-		style.content_margin_right=16
-		style.content_margin_top=12
-		style.content_margin_bottom=12
-		panel.add_theme_stylebox_override("panel",style)
-		var card=VBoxContainer.new()
-		panel.add_child(card)
-		label(card,item.name,25)
-		var price_label=label(card,"%d руб."%item.price,30)
-		price_label.modulate=Color("a0e5b3")
-		label(card,"%d км  |  %s"%[item.mileage,item.get("city",city)],18)
-		btn(card,"Подробнее",func(): detail_page(item))
-	search.text_submitted.connect(func(t): query=t; page(owned))
-	if OS.has_feature("web"):
-		btn(root,"Поиск",func():
-			var value=JavaScriptBridge.eval("window.prompt('Марка или модель', '')",true)
-			if value is String: query=value; page(owned))
-	else: btn(root,"Найти",func(): query=search.text; page(owned))
+		count+=1
+		var card=surface(content)
+		muted(card,"В ГАРАЖЕ" if owned else "ЧАСТНОЕ ОБЪЯВЛЕНИЕ")
+		var name_label=label(card,item.name,25)
+		name_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var price_label=label(card,money(int(item.price)),32)
+		price_label.modulate=Color("9ee3b6")
+		muted(card,"%s  •  %s км"%[item.get("city",city),str(item.mileage)])
+		muted(card,"Диагностика пройдена" if item.inspected else "Состояние не проверено")
+		primary(card,"Открыть объявление" if not owned else "Управление автомобилем",func(): detail_page(item))
+	if count==0: muted(content,"Автомобилей не найдено")
 	var nav=HBoxContainer.new()
 	root.add_child(nav)
-	btn(nav,"Рынок",func(): query=""; page(false))
-	btn(nav,"Гараж",func(): query=""; page(true))
-	btn(nav,"Миша",func(): mentor_speak("Сначала осмотр, потом торг."))
-	var services=HBoxContainer.new()
-	root.add_child(services)
-	btn(services,"Работа",jobs_page)
-	btn(services,"ГРЗ",plates_page)
-	btn(services,"Ferrari",ferrari_page)
-	if not owned: btn(root,"Следующий день",func(): day+=1; generate(); save_game(); page(false))
+	if owned:
+		btn(nav,"Рынок",func(): query=""; page(false))
+		primary(nav,"Гараж",func(): query=""; page(true))
+	else:
+		primary(nav,"Рынок",func(): query=""; page(false))
+		btn(nav,"Гараж",func(): query=""; page(true))
+	btn(nav,"Бизнес",business_page)
+func business_page():
+	new_screen()
+	var content=scrolling(root)
+	label(content,"Твой бизнес",32)
+	var wallet=surface(content)
+	muted(wallet,"ДОСТУПНЫЕ СРЕДСТВА")
+	label(wallet,money(cash),32)
+	btn(content,"Подработки",jobs_page)
+	btn(content,"Госномера и МРЭО",plates_page)
+	btn(content,"Цель • Ferrari",ferrari_page)
+	btn(content,"Совет Миши",func(): mentor_speak("Сначала осмотр, потом торг."))
+	btn(root,"На авторынок",func(): page(false))
+func search_page():
+	new_screen()
+	label(root,"Поиск автомобилей",30)
+	var field=LineEdit.new()
+	field.text=query
+	field.placeholder_text="Марка или модель"
+	field.custom_minimum_size.y=56
+	root.add_child(field)
+	if OS.has_feature("web"):
+		btn(root,"Ввести запрос",func():
+			var value=JavaScriptBridge.eval("window.prompt('Марка или модель', '')",true)
+			if value is String: field.text=value)
+	primary(root,"Показать результаты",func(): query=field.text; page(owned))
+	btn(root,"Сбросить",func(): query=""; page(owned))
+	btn(root,"Назад",func(): page(owned))
 func detail_page(item:Dictionary):
 	new_screen()
-	btn(root,"Назад",func(): page(owned))
-	label(root,"%d руб."%cash,28)
-	info=VBoxContainer.new()
-	root.add_child(info)
+	btn(root,"Назад к списку",func(): page(owned))
+	muted(root,"Баланс: "+money(cash))
+	info=scrolling(root)
 	select_car(item)
 func select_car(item:Dictionary):
 	selected=item
@@ -213,8 +268,9 @@ func select_car(item:Dictionary):
 	var details=VBoxContainer.new()
 	panel.add_child(details)
 	label(details,item.name,30)
-	label(details,"Карточка автомобиля",18)
-	label(details,"Цена: %d руб. | Пробег: %d км"%[item.price,item.mileage])
+	muted(details,"ИНФОРМАЦИЯ ОБ АВТОМОБИЛЕ")
+	label(details,money(int(item.price)),32)
+	muted(details,"Пробег: %d км"%item.mileage)
 	label(details,"Состояние: %d%%"%item.condition if item.inspected or owned else "Требуется диагностика")
 	var a=VBoxContainer.new()
 	info.add_child(a)
@@ -226,7 +282,7 @@ func select_car(item:Dictionary):
 		btn(a,"Диагностика 500 руб.",inspect_car)
 		btn(a,"Торг",haggle)
 		label(a,"Доставка: %d руб. (оценка)"%delivery_cost(selected),18)
-		btn(a,"Купить с доставкой",buy)
+		primary(a,"Купить с доставкой",buy)
 func refresh(s:String):
 	message=s
 	var item=selected
