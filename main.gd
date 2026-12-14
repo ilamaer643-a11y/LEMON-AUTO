@@ -21,17 +21,8 @@ var day:int=1
 var jobs_done:int=0
 var tutorial:int=0
 func _ready():
-	var th=Theme.new()
-	var normal=StyleBoxFlat.new()
-	normal.bg_color=Color("222b39")
-	normal.set_corner_radius_all(12)
-	th.set_stylebox("normal","Button",normal)
-	var active=normal.duplicate()
-	active.bg_color=Color("9d283c")
-	th.set_stylebox("pressed","Button",active)
-	th.set_stylebox("hover","Button",active)
-	theme=th
-	RenderingServer.set_default_clear_color(Color("101722"))
+	theme=build_theme()
+	RenderingServer.set_default_clear_color(Color("0c1017"))
 	var cf=FileAccess.open("res://data/car_catalog.json",FileAccess.READ)
 	if cf:
 		var parsed=JSON.parse_string(cf.get_as_text())
@@ -74,6 +65,8 @@ func load_game():
 func label(p:Node,s:String,n:int=22):
 	var l=Label.new()
 	l.text=s
+	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size",n)
 	p.add_child(l)
 	return l
@@ -85,11 +78,13 @@ func btn(p:Node,s:String,a:Callable):
 	b.add_theme_font_size_override("font_size",20)
 	p.add_child(b)
 	b.pressed.connect(func(): play_effect(); a.call())
-func surface(parent:Node, shade:String="202630")->VBoxContainer:
+func surface(parent:Node, shade:String="171e29")->VBoxContainer:
 	var panel=PanelContainer.new()
 	parent.add_child(panel)
 	var style=StyleBoxFlat.new()
 	style.bg_color=Color(shade)
+	style.set_border_width_all(1)
+	style.border_color=Color("343d4b")
 	style.set_corner_radius_all(18)
 	style.content_margin_left=16
 	style.content_margin_right=16
@@ -109,7 +104,7 @@ func primary(parent:Node, words:String, action:Callable):
 	btn(parent,words,action)
 	var button=parent.get_child(parent.get_child_count()-1)
 	var style=StyleBoxFlat.new()
-	style.bg_color=Color("bc3345")
+	style.bg_color=Color("d83b4f")
 	style.set_corner_radius_all(12)
 	button.add_theme_stylebox_override("normal",style)
 func money(amount:int)->String:
@@ -125,7 +120,11 @@ func new_screen():
 		root.queue_free()
 	root=VBoxContainer.new()
 	add_child(root)
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,14)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.offset_left=18
+	root.offset_right=-18
+	root.offset_top=18
+	root.offset_bottom=-18
 	root.add_theme_constant_override("separation",10)
 	animate_page()
 func scrolling(parent:Node)->VBoxContainer:
@@ -186,7 +185,7 @@ func page(o:bool):
 	top.add_child(heading)
 	muted(heading,city+"  /  День %d"%day)
 	label(heading,money(cash),32)
-	btn(top,"Меню",business_page)
+	btn(top,"Профиль",business_page)
 	var content=scrolling(root)
 	var goal=surface(content)
 	muted(goal,"ЦЕЛЬ КАРЬЕРЫ  /  FERRARI 296 GTB")
@@ -222,8 +221,9 @@ func page(o:bool):
 		muted(card,"Диагностика пройдена" if item.inspected else "Состояние не проверено")
 		primary(card,"Открыть объявление" if not owned else "Управление автомобилем",func(): detail_page(item))
 	if count==0: muted(content,"Автомобилей не найдено")
+	var nav_shell=surface(root,"111722")
 	var nav=HBoxContainer.new()
-	root.add_child(nav)
+	nav_shell.add_child(nav)
 	if owned:
 		btn(nav,"Рынок",func(): query=""; page(false))
 		primary(nav,"Гараж",func(): query=""; page(true))
@@ -269,14 +269,13 @@ func select_car(item:Dictionary):
 	for child in info.get_children():
 		info.remove_child(child)
 		child.queue_free()
-	var panel=PanelContainer.new()
-	info.add_child(panel)
-	var details=VBoxContainer.new()
-	panel.add_child(details)
+	var details=surface(info)
 	vehicle_photo(details,item,true)
 	label(details,item.name,30)
 	muted(details,"ИНФОРМАЦИЯ ОБ АВТОМОБИЛЕ")
-	label(details,money(int(item.price)),32)
+	var price_title=label(details,money(int(item.price)),38)
+	price_title.modulate=Color("83e6b1")
+	if not message.is_empty(): muted(details,message)
 	muted(details,"Пробег: %d км"%item.mileage)
 	label(details,"Состояние: %d%%"%item.condition if item.inspected or owned else "Требуется диагностика")
 	var a=VBoxContainer.new()
@@ -476,9 +475,15 @@ func purchase_ferrari():
 func vehicle_photo(parent:Node,item:Dictionary,full:bool):
 	var key=str(item.name).replace("ВАЗ ","LADA ")
 	var photos:Array=photo_index.get(key,[])
-	if photos.is_empty(): return
+	if photos.is_empty():
+		var placeholder=surface(parent,"111722")
+		var symbol=label(placeholder,"◇",42)
+		symbol.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		var notice=muted(placeholder,"Фото пока недоступно",15)
+		notice.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		return
 	var image=TextureRect.new()
-	image.custom_minimum_size.y=240 if full else 170
+	image.custom_minimum_size.y=270 if full else 205
 	image.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	parent.add_child(image)
@@ -496,3 +501,36 @@ func vehicle_photo(parent:Node,item:Dictionary,full:bool):
 	if full:
 		btn(parent,"Следующее фото",func(): position[0]=(position[0]+1)%photos.size(); update.call())
 		btn(parent,"Источник и лицензия",func(): OS.shell_open(str(photos[position[0]].source)))
+
+func ui_style(fill:String,edge:String,radius:int=14)->StyleBoxFlat:
+	var st=StyleBoxFlat.new()
+	st.bg_color=Color(fill)
+	st.border_color=Color(edge)
+	st.set_border_width_all(1)
+	st.set_corner_radius_all(radius)
+	st.content_margin_left=12
+	st.content_margin_right=12
+	st.content_margin_top=8
+	st.content_margin_bottom=8
+	return st
+func build_theme()->Theme:
+	var th=Theme.new()
+	th.default_font_size=19
+	for kind in ["Button","OptionButton"]:
+		th.set_stylebox("normal",kind,ui_style("202938","354052"))
+		th.set_stylebox("hover",kind,ui_style("303c50","53637a"))
+		th.set_stylebox("pressed",kind,ui_style("a52b40","ed6574"))
+		th.set_stylebox("focus",kind,ui_style("253044","e95a6d"))
+		th.set_stylebox("disabled",kind,ui_style("151a23","252c38"))
+		th.set_color("font_color",kind,Color("f4f6fb"))
+	th.set_stylebox("normal","LineEdit",ui_style("101722","354052"))
+	th.set_stylebox("focus","LineEdit",ui_style("101722","e95a6d"))
+	th.set_color("font_color","LineEdit",Color("f4f6fb"))
+	th.set_color("font_placeholder_color","LineEdit",Color("8793a7"))
+	th.set_stylebox("background","ProgressBar",ui_style("303949","303949",5))
+	th.set_stylebox("fill","ProgressBar",ui_style("e34b60","e34b60",5))
+	th.set_stylebox("scroll","VScrollBar",ui_style("101722","101722",4))
+	th.set_stylebox("grabber","VScrollBar",ui_style("53637a","53637a",4))
+	th.set_constant("separation","HBoxContainer",8)
+	th.set_constant("separation","VBoxContainer",10)
+	return th
