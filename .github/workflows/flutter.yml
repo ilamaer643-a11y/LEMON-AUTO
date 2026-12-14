@@ -6,6 +6,7 @@ on:
     paths: ['flutter_app/**', '.github/workflows/flutter.yml']
 permissions:
   contents: write
+  actions: read
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -20,6 +21,24 @@ jobs:
           channel: stable
           flutter-version: '3.29.3'
           cache: true
+      - name: Find existing photo pack
+        id: photos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api 'repos/${{ github.repository }}/actions/workflows/photos.yml/runs?status=success&branch=main&per_page=1' --jq '.workflow_runs[0].id // empty')
+          test -n "$id"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: car-photo-pack
+          path: flutter_app/assets/photos
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.photos.outputs.id }}
+      - name: Verify photos
+        run: |
+          test -s flutter_app/assets/photos/index.json
+          find flutter_app/assets/photos -name '*.webp' | wc -l
       - name: Build
         working-directory: flutter_app
         run: |
