@@ -1,8 +1,5 @@
 name: LEMON AUTO Android
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['docs/**', 'README.md', '.github/workflows/web.yml']
   workflow_dispatch:
 permissions:
   contents: write
