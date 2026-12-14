@@ -6,6 +6,11 @@
 
 ## 📲 Скачать и проверить
 
+![Flutter build](https://github.com/ilamaer643-a11y/LEMON-AUTO/actions/workflows/flutter.yml/badge.svg)
+
+[Новая Flutter-версия: сборки](https://github.com/ilamaer643-a11y/LEMON-AUTO/actions/workflows/flutter.yml). APK публикуется в Releases под названием Flutter test. Старая версия сохранена в ветке godot-legacy.
+
+
 | Версия | Скачать / открыть |
 |---|---|
 | Android APK — последний опубликованный тест | [Скачать APK из последнего Android-релиза](https://github.com/ilamaer643-a11y/LEMON-AUTO/releases) |
