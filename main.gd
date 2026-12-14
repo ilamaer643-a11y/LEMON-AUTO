@@ -483,21 +483,34 @@ func sell():
 	save_game()
 	page(true)
 var sound_player:AudioStreamPlayer
+var sound_cache:Dictionary={}
 func play_effect(freq:float=660.0):
 	if not is_instance_valid(sound_player):
 		sound_player=AudioStreamPlayer.new()
+		sound_player.volume_db=-12.0
 		add_child(sound_player)
-	var wav=AudioStreamWAV.new()
-	wav.format=AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate=22050
-	var bytes=PackedByteArray()
-	bytes.resize(6614)
-	for i in range(3307):
-		var t=float(i)/22050.0
-		var sample=int(sin(TAU*freq*t)*12000.0*exp(-t*24.0))
-		bytes.encode_s16(i*2,sample)
-	wav.data=bytes
-	sound_player.stream=wav
+	var kind=0 if freq==660.0 else (1 if freq<660.0 else 2)
+	if not sound_cache.has(kind):
+		var wav=AudioStreamWAV.new()
+		wav.format=AudioStreamWAV.FORMAT_16_BITS
+		wav.mix_rate=44100
+		var count=1323 if kind==0 else 3528
+		var bytes=PackedByteArray()
+		bytes.resize(count*2)
+		var rng=RandomNumberGenerator.new()
+		rng.seed=1234+kind
+		var filtered=0.0
+		for i in range(count):
+			var t=float(i)/44100.0
+			filtered=filtered*0.78+rng.randf_range(-1.0,1.0)*0.22
+			var attack=minf(1.0,t/0.0015)
+			var envelope=attack*exp(-t*(180.0 if kind==0 else 65.0))
+			var body=sin(TAU*(190.0 if kind==0 else 145.0)*t)*0.25
+			var sample=(filtered*0.75+body)*envelope*9500.0
+			bytes.encode_s16(i*2,int(sample))
+		wav.data=bytes
+		sound_cache[kind]=wav
+	sound_player.stream=sound_cache[kind]
 	sound_player.play()
 func mentor_speak(words:String):
 	var voices=DisplayServer.tts_get_voices_for_language("ru")
