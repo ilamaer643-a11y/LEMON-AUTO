@@ -220,6 +220,8 @@ func page(o:bool):
 		label(mentor,"Миша • наставник",19)
 		muted(mentor,message if not message.is_empty() else ["Открой объявление и проверь машину.","Попробуй договориться о цене.","Купи машину, оставив резерв.","Оцени расходы на ремонт.","Продай машину и посчитай прибыль."][tutorial],19)
 	label(content,"Мой гараж" if owned else "Авторынок",30)
+	if not query.is_empty():
+		btn(content,"Поиск: "+query+"  ×",func(): query=""; page(owned))
 	var filters=HBoxContainer.new()
 	content.add_child(filters)
 	btn(filters,"Поиск",func(): search_page())
@@ -258,7 +260,13 @@ func page(o:bool):
 				item["favorite"]=not item.get("favorite",false)
 				favorite.text="♥" if item.favorite else "♡"
 				save_game())
-	if count==0: muted(content,"Автомобилей не найдено")
+	if count==0:
+		var empty=surface(content,"263246")
+		label(empty,"Нет подходящих автомобилей",25)
+		muted(empty,"В гараже пока пусто." if owned else "Измени условия поиска или найди объявления по конкретной модели.")
+		if not query.is_empty() and not owned:
+			primary(empty,"Найти по всей базе",func(): search_catalog())
+		btn(empty,"Сбросить фильтры",func(): query=""; affordable_only=false; favorites_only=false; page(owned))
 	var nav_shell=surface(root,"111722")
 	var nav=HBoxContainer.new()
 	nav_shell.add_child(nav)
@@ -334,7 +342,10 @@ func search_page():
 		btn(root,"Ввести запрос",func():
 			var value=JavaScriptBridge.eval("window.prompt('Марка или модель', '')",true)
 			if value is String: field.text=value)
-	primary(root,"Показать результаты",func(): query=field.text; page(owned))
+	primary(root,"Показать результаты",func():
+		query=field.text.strip_edges()
+		if not owned and not query.is_empty(): search_catalog()
+		else: page(owned))
 	btn(root,"Сбросить",func(): query=""; page(owned))
 	btn(root,"Назад",func(): page(owned))
 func detail_page(item:Dictionary):
@@ -394,6 +405,8 @@ func stat_line(parent:Node,key:String,value:String):
 	var k=muted(line,key,17)
 	k.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	var v=label(line,value,19)
+	v.autowrap_mode=TextServer.AUTOWRAP_OFF
+	v.size_flags_horizontal=Control.SIZE_SHRINK_END
 	v.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 func negotiation_page():
 	screen_accent=Color("66a8ff")
@@ -907,3 +920,25 @@ func _draw():
 		var x=float(i)*80.0
 		draw_line(Vector2(x,0),Vector2(x-180,230),Color(1,1,1,0.025),1.0,true)
 	draw_rect(Rect2(0,0,bounds.x,4),screen_accent)
+
+func search_catalog():
+	affordable_only=false
+	favorites_only=false
+	var term=query.to_lower().strip_edges()
+	if term.is_empty():
+		page(false)
+		return
+	var existing=0
+	for car in market:
+		if str(car.name).to_lower().contains(term): existing+=1
+	if existing==0:
+		var added=0
+		for entry in catalog:
+			var model_name=str(entry.brand)+" "+str(entry.model)
+			if not model_name.to_lower().contains(term): continue
+			for i in range(2):
+				market.append({"name":model_name,"city":city if i==0 else cities_list.pick_random(),"price":int(estimated_market_base(str(entry.brand))*randf_range(0.72,1.45)),"condition":randi_range(35,85),"mileage":randi_range(120000,280000),"inspected":false,"cost":0,"color":randf()})
+			added+=1
+			if added>=8: break
+	save_game()
+	page(false)
