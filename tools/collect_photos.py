@@ -7,6 +7,17 @@ def fingerprint(im):
     a=list(im.convert('L').resize((9,8)).getdata())
     return sum((a[y*9+x]>a[y*9+x+1]) << (y*8+x) for y in range(8) for x in range(8))
 
+def normalize(value):
+    return re.sub(r'[^a-z0-9а-я]+',' ',value.lower()).strip()
+
+def matches(title, car):
+    t=' '+normalize(title)+' '
+    brand=normalize(car['brand'])
+    aliases={'lada':['lada','vaz','ваз','лада'],'mercedes-benz':['mercedes','mercedes benz'],'volkswagen':['volkswagen','vw']}
+    brands=aliases.get(brand,[brand])
+    model=normalize(car['model'])
+    return any(' '+b+' ' in t for b in brands) and ' '+model+' ' in t
+
 def angle(title):
     t=title.lower()
     for key,words in [('interior',('interior','cockpit','dashboard','salon')),('rear',('rear','heck','back view')),('side',('side','profile','seite')),('front',('front','vorne'))]:
@@ -30,6 +41,7 @@ for car in catalog:
     for record in records:
         path=out/record['path'].split('/')[-1]
         if not path.is_file(): continue
+        if not matches(record['title'],car): continue
         try:
             with Image.open(path) as im: h=fingerprint(im)
         except Exception: continue
@@ -44,7 +56,7 @@ for car in catalog:
         response=session.get("https://commons.wikimedia.org/w/api.php",params={"action":"query","format":"json","generator":"search","gsrsearch":'"'+search+'" filetype:bitmap',"gsrnamespace":6,"gsrlimit":50,"prop":"imageinfo","iiprop":"url|extmetadata|mime|sha1","iiurlwidth":800,"iiextmetadatafilter":"LicenseShortName|LicenseUrl|Artist|Attribution|Restrictions"},timeout=40)
         response.raise_for_status()
         pages=response.json().get("query",{}).get("pages",{})
-        candidates=list(pages.values())
+        candidates=[p for p in pages.values() if matches(p['title'],car)]
         while candidates:
             counts={a:sum(r.get('angle')==a for r in records) for a in ('front','rear','side','interior','unknown')}
             candidates.sort(key=lambda x:(angle(x['title'])=='unknown',counts[angle(x['title'])],x.get('index',999)))
@@ -71,7 +83,7 @@ for car in catalog:
             hashes.append(h)
             filename=hashlib.sha256((name+info["sha1"]).encode()).hexdigest()[:24]+".webp"
             image.save(out/filename,"WEBP",quality=75)
-            records.append({"path":"res://data/photos/"+filename,"title":page["title"],"angle":angle(page["title"]),"match_review":"pending","author":author,"license":license,"license_url":field("LicenseUrl"),"source":info["descriptionurl"],"sha1":info["sha1"],"changes":"Resized and converted to WebP; model match pending review"})
+            records.append({"path":"res://data/photos/"+filename,"title":page["title"],"angle":angle(page["title"]),"match_review":"title_match_visual_review_pending","author":author,"license":license,"license_url":field("LicenseUrl"),"source":info["descriptionurl"],"sha1":info["sha1"],"changes":"Resized and converted to WebP; model match pending review"})
             manifest.write_text(json.dumps(index,ensure_ascii=False,indent=2))
     except Exception as exc:
         print(name,exc,flush=True)
