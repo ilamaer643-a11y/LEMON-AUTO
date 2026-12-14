@@ -1,6 +1,10 @@
 name: LEMON AUTO Flutter
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Collect car photos']
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths: ['flutter_app/**', '.github/workflows/flutter.yml']
@@ -9,6 +13,7 @@ permissions:
   actions: read
 jobs:
   apk:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
