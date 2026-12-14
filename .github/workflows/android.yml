@@ -45,6 +45,7 @@ jobs:
           unzip -q Godot_v4.4.1-stable_export_templates.tpz -d /tmp/templates
           mkdir -p ~/.local/share/godot/export_templates ~/.config/godot ~/.android
           mv /tmp/templates/templates ~/.local/share/godot/export_templates/4.4.1.stable
+          rm -f ~/.android/debug.keystore
           keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$ANDROID_HOME" "$JAVA_HOME" "$HOME/.android/debug.keystore" > ~/.config/godot/editor_settings-4.4.tres
       - name: Export APK
@@ -54,7 +55,11 @@ jobs:
           G=/tmp/godot/Godot_v4.4.1-stable_linux.x86_64
           "$G" --headless --path . --editor --import
           "$G" --headless --path . --script main.gd --check-only
-          "$G" --headless --path . --export-debug Android build/LEMON-AUTO.apk
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          adb start-server
+          "$G" --headless --verbose --path . --export-debug Android build/LEMON-AUTO.apk
           test -s build/LEMON-AUTO.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify build/LEMON-AUTO.apk
       - uses: actions/upload-artifact@v4
