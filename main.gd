@@ -93,6 +93,8 @@ func label(p:Node,s:String,n:int=22):
 func btn(p:Node,s:String,a:Callable):
 	var b=Button.new()
 	b.text=s
+	b.mouse_filter=Control.MOUSE_FILTER_PASS
+	b.action_mode=BaseButton.ACTION_MODE_BUTTON_RELEASE
 	b.custom_minimum_size=Vector2(0,56)
 	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	b.add_theme_font_size_override("font_size",20)
@@ -100,6 +102,7 @@ func btn(p:Node,s:String,a:Callable):
 	b.pressed.connect(func(): play_effect(); a.call())
 func surface(parent:Node, shade:String="171e29")->VBoxContainer:
 	var panel=PanelContainer.new()
+	panel.mouse_filter=Control.MOUSE_FILTER_PASS
 	parent.add_child(panel)
 	var style=StyleBoxFlat.new()
 	style.bg_color=Color(shade).lerp(screen_accent,0.065)
@@ -112,6 +115,7 @@ func surface(parent:Node, shade:String="171e29")->VBoxContainer:
 	style.content_margin_bottom=14
 	panel.add_theme_stylebox_override("panel",style)
 	var content=VBoxContainer.new()
+	content.mouse_filter=Control.MOUSE_FILTER_PASS
 	content.add_theme_constant_override("separation",8)
 	panel.add_child(content)
 	return content
@@ -152,11 +156,17 @@ func new_screen():
 	animate_page()
 func scrolling(parent:Node)->VBoxContainer:
 	var scroll=ScrollContainer.new()
+	scroll.mouse_filter=Control.MOUSE_FILTER_STOP
+	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO
+	scroll.follow_focus=false
+	scroll.clip_contents=true
+	scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.scroll_deadzone=10
+	scroll.scroll_deadzone=5
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	parent.add_child(scroll)
 	var content=VBoxContainer.new()
+	content.mouse_filter=Control.MOUSE_FILTER_PASS
 	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation",12)
 	scroll.add_child(content)
@@ -588,6 +598,11 @@ func plates_page():
 	label(root,"Госномера и МРЭО",28)
 	label(root,"Баланс: %d руб."%cash,24)
 	var scroll=ScrollContainer.new()
+	scroll.mouse_filter=Control.MOUSE_FILTER_STOP
+	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO
+	scroll.follow_focus=false
+	scroll.clip_contents=true
+	scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.scroll_deadzone=12
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
